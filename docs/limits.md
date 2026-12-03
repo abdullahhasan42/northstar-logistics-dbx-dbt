@@ -46,9 +46,10 @@ Edition.
 ## Not verified here
 
 - Genie got the fuel question right by the wrong method (see `genie.md`).
-- Slim CI (`state:modified+` with `--defer`) is wired in the workflow but has not run on
-  GitHub. It defers to the manifest of the last main-branch CI build, so unchanged models
+- On GitHub, CI runs offline only (`dbt parse`, `dbt ls`, bundle YAML); the repo holds no
+  workspace secrets. Slim CI (`state:modified+` with `--defer`) is wired as a manual job
+  and has not run. It defers to the manifest of the last main-branch CI build, so unchanged models
   resolve to `dbt_ci`, not to the prod schemas.
 - `dbt clone` from prod into CI is documented in the runbook but was not run.
-- The CI workflow has not run on GitHub, because the repo is not on GitHub. Its dbt
-  build was proven locally against the `ci` target.
+- The manual CI build has not run on GitHub. Its dbt build was proven locally against the
+  `ci` target.

@@ -24,7 +24,7 @@ Sources, retrieved 2026-12-02:
 | | `databricks/resources/jobs.yml` | File-arrival trigger, a schedule that calls another job (`run_job_task`), a table-update trigger, all deployed paused |
 | | `docs/runbook.md` | Repairing a failed run with `latest_repair_id` after the first repair (runbook only) |
 | Implementing CI/CD (10%) | `databricks/databricks.yml` | Asset bundle with variables, a warehouse `lookup`, a development target and a production target rooted in the deploying user's home |
-| | `.github/workflows/ci.yml` | `bundle validate` for both targets, and the dbt build in a CI schema |
+| | `.github/workflows/ci.yml` | Offline `dbt parse` and `dbt ls` on every push; by hand, the dbt build in a CI schema and `bundle validate` for both targets |
 | Troubleshooting, Monitoring, and Optimization (10%) | `databricks/resources/pipeline.yml` | Pipeline event log published as the Delta table `ops.pipeline_event_log`, so expectation results can be queried with SQL |
 | | `databricks/src/ops/delta_maintenance.sql` | `OPTIMIZE` on the two largest dbt tables, `DESCRIBE HISTORY` kept in `ops.table_history`, a `VERSION AS OF` row-count check, and a `RESTORE` drill on a deep clone |
 | | `databricks/src/pipeline/gold.sql` | Liquid clustering chosen by hand, `CLUSTER BY (lane, planned_pickup_date)`, on the shipment fact that is filtered by both |
@@ -53,7 +53,7 @@ Sources, retrieved 2026-12-02:
 | | `dbt/tests/assert_on_time_rate_in_band.sql` | A singular test with its band taken from the generator |
 | Implementing and maintaining external dependencies | `dbt/models/staging/_sources.yml` | Source freshness on the bronze load timestamp, checked in the job's dbt task and in CI |
 | | `dbt/models/groups_and_exposures.yml` | An exposure for the dashboard, its link held in a var |
-| Leveraging the dbt state | `.github/workflows/ci.yml` | Slim CI: the default branch publishes its manifest, other runs build `state:modified+ --defer` against it and fall back to a full build when none exists. Wired, not yet run on GitHub |
+| Leveraging the dbt state | `.github/workflows/ci.yml` | Slim CI: the default branch publishes its manifest, other runs build `state:modified+ --defer` against it and fall back to a full build when none exists. Wired as a manual job, not yet run |
 | | `dbt/selectors.yml` | Named selectors, including `ci_slim`, the same `state:modified+` selection CI runs |
 | | `docs/runbook.md` | `dbt retry` after a partial failure (runbook only) |
 | Troubleshooting and optimizing dbt pipelines | `docs/runbook.md` | `dbt clone` from the prod manifest into CI (runbook only) |

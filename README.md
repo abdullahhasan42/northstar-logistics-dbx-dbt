@@ -100,7 +100,7 @@ Captured from the prod deployment: the dashboard pages, Genie, the job run and p
 
 ## Limits
 
-The data is synthetic, and every problem in it was put there by the generator. Fuel cost per mile counts loaded miles only, because the TMS has no deadhead. Delays come in whole days, so the 90th percentile delay is one day on every lane and the lane page leans on the late share instead. Slim CI is wired, but it has not run on GitHub yet. [docs/limits.md](docs/limits.md) has the rest, including what Free Edition does not allow.
+The data is synthetic, and every problem in it was put there by the generator. Fuel cost per mile counts loaded miles only, because the TMS has no deadhead. Delays come in whole days, so the 90th percentile delay is one day on every lane and the lane page leans on the late share instead. On GitHub, CI only parses the project offline; the warehouse build with slim CI runs by hand against your own workspace and has not run there. [docs/limits.md](docs/limits.md) has the rest, including what Free Edition does not allow.
 
 ## Credits
 

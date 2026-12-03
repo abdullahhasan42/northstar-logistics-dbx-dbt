@@ -1,10 +1,16 @@
 name: ci
 
-# Builds and tests the dbt project in its own dbt_ci schema and validates the bundle.
-# On the default branch it runs a full build and publishes the manifest as `prod-manifest`.
-# Every other run downloads the newest one and builds only the changed models and their
-# children (slim CI); unchanged parents resolve to the tables that full build left in
-# dbt_ci. When no manifest exists yet, the run falls back to a full build.
+# Every push runs offline checks only: dbt parses the project (refs, tests, exposures,
+# snapshots, unit tests) and lists its models against placeholder connection values, and the
+# bundle files are checked as YAML. Nothing reaches a Databricks workspace, and the repo
+# holds no secrets.
+#
+# The warehouse build runs only when started by hand (Run workflow) in a copy that has its own
+# DATABRICKS_HOST, DATABRICKS_TOKEN and DATABRICKS_HTTP_PATH secrets; without them it is
+# skipped. On the default branch it runs a full build in dbt_ci and publishes the manifest as
+# `prod-manifest`. Other branches download the newest one and build only the changed models
+# and their children (slim CI), deferring unchanged parents to that build. With no manifest
+# yet, it falls back to a full build.
 on:
   workflow_dispatch:
   push:
@@ -21,16 +27,74 @@ concurrency:
   group: northstar-ci
   cancel-in-progress: false   # one warehouse, one CI build at a time
 
-env:
-  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-  DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
-  DBT_PROFILES_DIR: ${{ github.workspace }}/dbt/ci_profile
-  ON_DEFAULT_BRANCH: ${{ github.ref_name == github.event.repository.default_branch }}
-
 jobs:
-  dbt:
+  checks:
     runs-on: ubuntu-latest
+    env:
+      # Placeholders so the profile renders. dbt parse and ls never open a connection.
+      DATABRICKS_HOST: example.invalid
+      DATABRICKS_HTTP_PATH: /sql/1.0/warehouses/offline
+      DATABRICKS_TOKEN: offline
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt/ci_profile
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned dbt
+        run: pip install "dbt-core==1.12.7" "dbt-databricks==1.13.1"
+
+      - name: Profile from the example
+        run: mkdir -p ci_profile && cp profiles.yml.example ci_profile/profiles.yml
+
+      - name: dbt deps
+        run: dbt deps
+
+      - name: dbt parse
+        run: dbt parse --target ci
+
+      - name: dbt ls
+        run: dbt ls --target ci --resource-type model
+
+      - name: Bundle files are valid YAML
+        working-directory: databricks
+        run: python -c "import pathlib, yaml; [yaml.safe_load(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.yml')]"
+
+  # Manual runs only: is there a workspace to build against?
+  preflight:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - id: check
+        env:
+          HOST: ${{ secrets.DATABRICKS_HOST }}
+          TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+        run: |
+          if [ -n "$HOST" ] && [ -n "$TOKEN" ] && [ -n "$HTTP_PATH" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Databricks secrets in this repo, so the warehouse build and bundle validation are skipped."
+          fi
+
+  dbt:
+    needs: preflight
+    if: needs.preflight.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt/ci_profile
+      ON_DEFAULT_BRANCH: ${{ github.ref_name == github.event.repository.default_branch }}
     defaults:
       run:
         working-directory: dbt
@@ -92,7 +156,12 @@ jobs:
           path: dbt/target/run_results.json
 
   bundle:
+    needs: preflight
+    if: needs.preflight.outputs.configured == 'true'
     runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: databricks/setup-cli@e1dad86b08f6ea07707aea128ec4bfa76af8db55  # v1.28.0
