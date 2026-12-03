@@ -1,0 +1,96 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: '{{ doc("bronze_layer") }}'
+    database: northstar
+    schema: bronze
+    loader: Auto Loader (databricks/src/ingest), COPY INTO for facilities
+    config:
+      loaded_at_field: _ingested_at
+      freshness:
+        warn_after: {count: 36, period: hour}
+        error_after: {count: 72, period: hour}
+
+    tables:
+      - name: shipments
+        description: >
+          TMS shipment rows from four source systems. A shipment is re-sent every
+          time its status moves or the billing team corrects it, so one
+          shipment_id can have many rows; the latest ingested_at wins.
+        config:
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 48, period: hour}
+        columns:
+          - name: shipment_id
+            description: >
+              TMS business key, SHP plus seven digits. From the third daily drop the
+              EDI gateway sends a few rows with it blank; this test warns about them and
+              staging quarantines them.
+            data_tests:
+              - not_null:
+                  config:
+                    severity: warn
+          - name: customer_id
+            description: CUST-#### from the TMS, C##### from the legacy Oracle export, sometimes empty.
+          - name: created_date
+            description: ISO dates, except the legacy export, which writes M/D/YYYY.
+          - name: weight_lbs
+            description: An integer string, or "12345 lbs" from partner EDI.
+          - name: ingested_at
+            description: When the source system emitted this version of the row (UTC).
+          - name: _ingested_at
+            description: '{{ doc("col_ingested_at") }}'
+
+      - name: tracking_events
+        description: >
+          Shipment milestones from ELD units, the driver app, partner APIs and
+          manual entry. About one row in twelve arrives as a nested JSON
+          document in raw_payload with the flat columns empty.
+        columns:
+          - name: raw_payload
+            description: Nested JSON from partner APIs (event, shipment, location.geo, exception).
+          - name: event_ts
+            description: '{{ doc("col_event_ts_raw") }}'
+          - name: _rescued_data
+            description: Columns Auto Loader did not expect, such as app_version from driver app 4.2.
+
+      - name: customers
+        description: CRM customer master. Later drops carry only the accounts that changed.
+        columns:
+          - name: customer_id
+            data_tests:
+              - not_null
+
+      - name: drivers
+        description: Driver roster.
+        columns:
+          - name: driver_id
+            data_tests:
+              - not_null
+              - unique
+
+      - name: vehicles
+        description: Fleet master.
+        columns:
+          - name: vehicle_id
+            data_tests:
+              - not_null
+              - unique
+
+      - name: facilities
+        description: Hubs, terminals, cross-docks and customer sites, loaded with COPY INTO.
+        columns:
+          - name: facility_id
+            data_tests:
+              - not_null
+              - unique
+
+      - name: fuel_transactions
+        description: Fuel card feed. Vehicle keys sometimes lose their dash and some dates come as yyyyMMdd.
+        columns:
+          - name: txn_id
+            data_tests:
+              - not_null
+              - unique

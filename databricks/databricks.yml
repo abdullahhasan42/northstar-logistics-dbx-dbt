@@ -1,0 +1,44 @@
+# Northstar Logistics bundle. The workspace host is never written here: the CLI reads
+# DATABRICKS_HOST (and a token or OAuth profile) from the environment.
+
+bundle:
+  name: northstar_logistics
+
+include:
+  - resources/*.yml
+
+# The dbt project sits beside this folder, so sync both. Paths in workspace files
+# then mirror the repo: <file_path>/dbt and <file_path>/databricks/src/...
+sync:
+  paths:
+    - .
+    - ../dbt
+  exclude:
+    - ../dbt/target
+    - ../dbt/dbt_packages
+    - ../dbt/logs
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds every Northstar schema.
+    default: northstar
+  model_source:
+    description: Track the serving views read after a successful run, dbt or native.
+    default: dbt
+  warehouse_id:
+    description: SQL warehouse for SQL tasks and the dbt task.
+    lookup:
+      warehouse: "Serverless Starter Warehouse"
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - level: CAN_MANAGE
+        user_name: ${workspace.current_user.userName}

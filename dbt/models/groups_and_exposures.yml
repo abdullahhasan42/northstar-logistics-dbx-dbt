@@ -1,0 +1,31 @@
+version: 2
+
+groups:
+  - name: data_platform
+    owner:
+      name: Northstar data platform
+      email: data-platform@northstar.example
+  - name: operations_analytics
+    owner:
+      name: Northstar operations analytics
+      email: ops-analytics@northstar.example
+
+exposures:
+  - name: weekly_on_time_dashboard
+    label: Weekly on-time dashboard
+    type: dashboard
+    maturity: medium
+    url: "{{ var('dashboard_url') }}"
+    description: >
+      AI/BI dashboard the operations team reads every Monday: on-time rate by
+      week, lane and carrier, the driver table, and fuel cost per mile. It
+      reads the northstar.serving views, which point at either this project's
+      marts or the native gold tables.
+    depends_on:
+      - ref('rpt_on_time_performance')
+      - ref('rpt_driver_scorecard')
+      - ref('rpt_fuel_cost_per_mile')
+      - ref('rpt_lane_delay_percentiles')
+    owner:
+      name: Northstar operations analytics
+      email: ops-analytics@northstar.example

@@ -1,0 +1,2 @@
+facility_id,facility_name,facility_type,city,state,lat,lon,timezone
+FAC023,Bozeman Terminal,Terminal,Bozeman,MT,45.677,-111.0429,America/Denver

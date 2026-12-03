@@ -1,0 +1,4 @@
+customer_id,customer_name,city,state,region,tier,credit_limit_usd,active_flag,created_at,updated_at
+CUST-0096,Bitterroot Foods,Spokane,WA,Northwest,B,250000,true,2021-12-05,2026-11-24T17:00:00Z
+CUST-0099,Bitterroot Outdoor,Idaho Falls,ID,Northwest,B,50000,false,2022-07-03,2026-11-24T18:00:00Z
+CUST-0087,Bitterroot Industrial,Seattle,WA,Northwest,B,100000,true,2024-05-22,2026-11-24T20:00:00Z

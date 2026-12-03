@@ -1,0 +1,21 @@
+snapshots:
+  - name: snp_customers
+    description: >
+      Type 2 history of customer accounts. Account managers re-tier customers
+      and change credit limits; the dashboard reports tier as it was when the
+      shipment moved, which needs this history. The native track builds the
+      same history with AUTO CDC (silver.customers_history).
+    relation: ref('stg_customers')
+    config:
+      # `schema` (not target_schema) so the name goes through generate_schema_name:
+      # dbt_snapshots in prod, <dev prefix>_snapshots in dev, dbt_ci in CI.
+      schema: snapshots
+      unique_key: customer_id
+      strategy: timestamp
+      updated_at: updated_at
+      # The CRM export never drops accounts today. If one disappears, close its
+      # current row instead of leaving it open forever.
+      hard_deletes: invalidate
+    columns:
+      - name: customer_id
+        data_tests: [not_null]

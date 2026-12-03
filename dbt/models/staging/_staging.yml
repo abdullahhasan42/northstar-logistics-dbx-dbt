@@ -1,0 +1,156 @@
+version: 2
+
+models:
+  - name: stg_shipments
+    description: Latest version of every shipment the TMS has sent, typed and repaired, with quarantine flags.
+    columns:
+      - name: shipment_id
+        description: TMS business key.
+        data_tests:
+          - unique
+          - matches_pattern:
+              arguments:
+                pattern: '^SHP[0-9]{7}$'
+              config:
+                where: "not _is_quarantined"
+      - name: customer_id
+        description: Normalised to CUST-####. Null when the source left it empty.
+        data_tests:
+          - matches_pattern:
+              arguments:
+                pattern: '^CUST-[0-9]{4}$'
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+              config:
+                severity: warn
+      - name: carrier_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('carriers')
+                field: carrier_code
+      - name: status
+        description: TMS status as sent.
+      - name: weight_lbs
+        description: Weight in pounds, parsed from "12345" or "12345 lbs".
+      - name: source_extracted_at
+        description: When the source system emitted this version (UTC).
+      - name: _loaded_at
+        description: '{{ doc("col_ingested_at") }}'
+      - name: delivery_date_missing
+        description: '{{ doc("col_delivery_date_missing") }}'
+      - name: _is_quarantined
+        description: '{{ doc("col_quarantine") }}'
+        data_tests:
+          - not_null
+
+  - name: stg_tracking_events
+    description: Flat and nested tracking events in one shape, timestamps in UTC, with quarantine flags.
+    columns:
+      - name: event_id
+        data_tests:
+          - unique:
+              config:
+                where: "event_id is not null"
+      - name: event_ts
+        description: '{{ doc("col_event_ts") }}'
+      - name: event_ts_raw
+        description: '{{ doc("col_event_ts_raw") }}'
+      - name: was_nested
+        description: True when the event arrived as a JSON document in raw_payload.
+      - name: _is_quarantined
+        description: Missing ids, an unparseable timestamp or an unknown status.
+
+  - name: stg_customers
+    description: Current state of each customer account, keyed on the normalised id.
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+          - unique
+          - matches_pattern:
+              arguments:
+                pattern: '^CUST-[0-9]{4}$'
+      - name: updated_at
+        description: CRM change timestamp. Drives the snapshot.
+
+  - name: stg_drivers
+    description: Driver roster.
+    columns:
+      - name: driver_id
+        data_tests: [not_null, unique]
+
+  - name: stg_vehicles
+    description: Fleet master.
+    columns:
+      - name: vehicle_id
+        data_tests: [not_null, unique]
+
+  - name: stg_facilities
+    description: Facilities with their IANA timezone.
+    columns:
+      - name: facility_id
+        data_tests: [not_null, unique]
+
+  - name: stg_fuel_transactions
+    description: Fuel purchases with repaired vehicle keys and dates.
+    columns:
+      - name: txn_id
+        data_tests: [not_null, unique]
+      - name: vehicle_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_vehicles')
+                field: vehicle_id
+      - name: txn_date
+        data_tests:
+          - not_null
+      - name: total_cost_derived
+        description: True when the feed left total_cost empty and it was rebuilt from gallons times price.
+
+unit_tests:
+  - name: shipments_parse_dates_weights_and_keys
+    description: >
+      The four ways a shipment row can be dirty, one row each, plus a shipment
+      sent twice where the newer version must win.
+    model: stg_shipments
+    given:
+      - input: source('bronze', 'shipments')
+        rows:
+          - {shipment_id: SHP0000001, customer_id: CUST-0001, created_date: "2026-03-04", weight_lbs: "1200", status: Delivered, ingested_at: "2026-03-05T06:00:00Z", _source_file: a.csv}
+          - {shipment_id: SHP0000002, customer_id: C00014, created_date: "3/4/2026", weight_lbs: "18250 lbs", status: InTransit, ingested_at: "2026-03-05T06:00:00Z", _source_file: a.csv}
+          - {shipment_id: SHP0000003, customer_id: "", created_date: "2026-13-45", weight_lbs: "n/a", status: Created, ingested_at: "2026-03-05T06:00:00Z", _source_file: a.csv}
+          - {shipment_id: SHP0000004, customer_id: CUST-0002, created_date: "2026-03-01", weight_lbs: "500", status: InTransit, ingested_at: "2026-03-02T06:00:00Z", _source_file: a.csv}
+          - {shipment_id: SHP0000004, customer_id: CUST-0002, created_date: "2026-03-01", weight_lbs: "700", status: Delivered, ingested_at: "2026-03-04T06:00:00Z", _source_file: b.csv}
+    expect:
+      rows:
+        - {shipment_id: SHP0000001, customer_id: CUST-0001, created_date: "2026-03-04", weight_lbs: 1200.0, delivery_date_missing: true, _is_quarantined: false}
+        - {shipment_id: SHP0000002, customer_id: CUST-0014, created_date: "2026-03-04", weight_lbs: 18250.0, delivery_date_missing: false, _is_quarantined: false}
+        - {shipment_id: SHP0000003, customer_id: null, created_date: null, weight_lbs: null, delivery_date_missing: false, _is_quarantined: true}
+        - {shipment_id: SHP0000004, customer_id: CUST-0002, created_date: "2026-03-01", weight_lbs: 700.0, delivery_date_missing: true, _is_quarantined: false}
+
+  - name: tracking_events_move_three_timestamp_dialects_to_utc
+    description: >
+      ELD offset, partner UTC, and bare driver-app local time in summer and
+      winter all land on the same UTC instant; a nested JSON row is unpacked.
+    model: stg_tracking_events
+    given:
+      - input: source('bronze', 'tracking_events')
+        rows:
+          - {event_id: E1, shipment_id: S1, event_ts: "2026-03-10T14:05:00-06:00", event_status: InTransit, location_state: CO, is_nested: "false"}
+          - {event_id: E2, shipment_id: S1, event_ts: "2026-03-10T20:05:00Z", event_status: InTransit, location_state: CO, is_nested: "false"}
+          - {event_id: E3, shipment_id: S1, event_ts: "2026-03-10 13:05:00", event_status: InTransit, location_state: WA, is_nested: "false"}
+          - {event_id: E4, shipment_id: S1, event_ts: "2026-01-15 08:00:00", event_status: Delivered, location_state: ID, is_nested: "false"}
+          - {event_id: null, is_nested: "true", raw_payload: '{"event":{"id":"E5","status":"PickedUp","ts":"2026-03-10T20:05:00Z"},"shipment":{"id":"S1"},"location":{"city":"Boise","state":"ID","geo":{"lat":43.6,"lon":-116.2}},"exception":null,"source":"PartnerAPI"}'}
+          - {event_id: E6, shipment_id: null, event_ts: not-a-timestamp, event_status: "???", is_nested: "false"}
+    expect:
+      rows:
+        - {event_id: E1, event_ts: "2026-03-10 20:05:00", was_nested: false, _is_quarantined: false}
+        - {event_id: E2, event_ts: "2026-03-10 20:05:00", was_nested: false, _is_quarantined: false}
+        - {event_id: E3, event_ts: "2026-03-10 20:05:00", was_nested: false, _is_quarantined: false}
+        - {event_id: E4, event_ts: "2026-01-15 15:00:00", was_nested: false, _is_quarantined: false}
+        - {event_id: E5, event_ts: "2026-03-10 20:05:00", was_nested: true, _is_quarantined: false}
+        - {event_id: E6, event_ts: null, was_nested: false, _is_quarantined: true}

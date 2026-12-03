@@ -1,0 +1,103 @@
+name: ci
+
+# Builds and tests the dbt project in its own dbt_ci schema and validates the bundle.
+# On the default branch it runs a full build and publishes the manifest as `prod-manifest`.
+# Every other run downloads the newest one and builds only the changed models and their
+# children (slim CI); unchanged parents resolve to the tables that full build left in
+# dbt_ci. When no manifest exists yet, the run falls back to a full build.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "dbt/**"
+      - "databricks/**"
+      - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
+  actions: read     # download the prod-manifest artifact from earlier runs
+
+concurrency:
+  group: northstar-ci
+  cancel-in-progress: false   # one warehouse, one CI build at a time
+
+env:
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+  DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+  DBT_PROFILES_DIR: ${{ github.workspace }}/dbt/ci_profile
+  ON_DEFAULT_BRANCH: ${{ github.ref_name == github.event.repository.default_branch }}
+
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned dbt
+        run: pip install "dbt-core==1.12.7" "dbt-databricks==1.13.1"
+
+      - name: Profile from the example (connection values come from secrets)
+        run: mkdir -p ci_profile && cp profiles.yml.example ci_profile/profiles.yml
+
+      - name: dbt deps
+        run: dbt deps
+
+      # The feeds are simulated and go stale between drops, so this reports but never fails.
+      - name: dbt source freshness
+        continue-on-error: true
+        run: dbt source freshness --target ci
+
+      - name: Download the latest prod manifest
+        if: env.ON_DEFAULT_BRANCH != 'true'
+        uses: dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309  # v28
+        with:
+          workflow: ci.yml
+          name: prod-manifest
+          branch: ${{ github.event.repository.default_branch }}
+          workflow_conclusion: success
+          path: dbt/prod-manifest
+          if_no_artifact_found: warn
+
+      - name: dbt build (slim when a prod manifest exists, full otherwise)
+        run: |
+          if [ "$ON_DEFAULT_BRANCH" != "true" ] && [ -f prod-manifest/manifest.json ]; then
+            echo "slim CI: state:modified+ deferred to prod-manifest"
+            dbt build --target ci --select state:modified+ --defer --state prod-manifest
+          else
+            echo "full build"
+            dbt build --target ci
+          fi
+
+      - name: Publish the prod manifest (default branch only)
+        if: env.ON_DEFAULT_BRANCH == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: prod-manifest
+          path: dbt/target/manifest.json
+          retention-days: 30
+
+      - name: Keep the run results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dbt-run-results
+          path: dbt/target/run_results.json
+
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: databricks/setup-cli@e1dad86b08f6ea07707aea128ec4bfa76af8db55  # v1.28.0
+      - name: Validate the bundle (dev and prod)
+        working-directory: databricks
+        run: |
+          databricks bundle validate -t dev
+          databricks bundle validate -t prod

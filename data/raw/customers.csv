@@ -1,0 +1,141 @@
+customer_id,customer_name,city,state,region,tier,credit_limit_usd,active_flag,created_at,updated_at
+CUST-0001,Ridgeline Distributors,Tacoma,WA,Northwest,B,250000,true,2023-03-18,2025-07-12T13:22:00Z
+CUST-0002,Big Sky Ag Partners,Yakima,WA,Northwest,C,25000,true,2022-02-14,2025-10-15T11:10:00Z
+CUST-0003,Bitterroot Ag Partners,Boise,ID,Northwest,C,,true,2022-12-25,2025-06-15T11:52:00Z
+CUST-0004,Wasatch Paper Co,Seattle,WA,Northwest,B,50000,true,2024-05-05,2025-08-20T11:41:00Z
+CUST-0005,Bitterroot Outdoor,Boise,ID,Northwest,A,50000,true,2024-04-23,2025-10-16T12:47:00Z
+CUST-0006,Bitterroot Hardware,Missoula,MT,Mountain,B,50000,false,2021-12-09,2025-10-09T15:05:00Z
+C00007,Cascade Distributors,Salt Lake City,UT,Mountain,B,50000,true,2023-07-13,2025-06-17T14:24:00Z
+CUST-0008,Front Range Beverage,Missoula,MT,Mountain,B,,true,2021-03-24,2025-06-30T16:48:00Z
+CUST-0009,Big Sky Industrial,Portland,OR,Northwest,A,250000,true,2021-03-07,2025-08-07T16:48:00Z
+CUST-0010,Palouse Distributors,Spokane,WA,Northwest,C,100000,true,2024-01-04,2025-07-21T10:23:00Z
+CUST-0011,Summit Beverage,Salt Lake City,UT,Mountain,C,,true,2022-12-24,2025-10-04T08:07:00Z
+CUST-0012,Wasatch Ag Partners,Fort Collins,CO,Mountain,B,50000,true,2021-08-09,2025-06-22T15:52:00Z
+CUST-0013,Palouse Building Products,Tacoma,WA,Northwest,A,250000,false,2022-02-02,2025-08-07T16:55:00Z
+C00014,Bitterroot Foods,Missoula,MT,Mountain,C,50000,true,2023-05-27,2025-09-04T15:57:00Z
+CUST-0015,Front Range Distributors,Idaho Falls,ID,Northwest,B,25000,true,2024-04-08,2025-07-29T17:14:00Z
+CUST-0016,Columbia Supply,Seattle,WA,Northwest,B,25000,true,2021-07-24,2025-10-10T11:17:00Z
+CUST-0017,Front Range Foods,Billings,MT,Mountain,B,,true,2022-07-11,2025-09-30T14:12:00Z
+CUST-0018,Columbia Paper Co,Tacoma,WA,Northwest,B,250000,true,2021-06-19,2025-06-26T08:25:00Z
+CUST-0019,Wasatch Distributors,Great Falls,MT,Mountain,B,50000,true,2021-12-13,2025-09-17T10:17:00Z
+CUST-0020,Ridgeline Distributors,Boise,ID,Northwest,B,,true,2024-03-12,2025-06-04T09:59:00Z
+C00021,Ridgeline Building Products,Salt Lake City,UT,Mountain,B,250000,true,2023-05-31,2025-06-16T10:24:00Z
+CUST-0022,Bitterroot Ag Partners,Seattle,WA,Northwest,C,250000,true,2024-04-12,2025-10-03T10:12:00Z
+CUST-0023,Ridgeline Supply,Portland,OR,Northwest,B,,true,2022-12-03,2025-06-15T08:37:00Z
+CUST-0024,Palouse Beverage,Boise,ID,Northwest,B,,true,2022-03-16,2025-06-18T17:04:00Z
+CUST-0025,Ridgeline Paper Co,Billings,MT,Mountain,A,,true,2021-05-21,2025-06-21T14:42:00Z
+CUST-0026,Willamette Beverage,Missoula,MT,Mountain,B,100000,true,2022-12-04,2025-08-01T12:25:00Z
+CUST-0027,Big Sky Ag Partners,Spokane,WA,Northwest,B,25000,true,2024-04-27,2025-06-26T09:34:00Z
+C00028,Palouse Ag Partners,Yakima,WA,Northwest,A,100000,true,2022-07-14,2025-09-03T12:10:00Z
+CUST-0029,Palouse Ag Partners,Boise,ID,Northwest,C,,true,2024-04-09,2025-08-16T09:56:00Z
+CUST-0030,Snake River Distributors,Spokane,WA,Northwest,C,,true,2022-09-29,2025-07-24T13:13:00Z
+CUST-0031,Big Sky Ag Partners,Billings,MT,Mountain,B,100000,true,2021-06-13,2025-06-24T14:53:00Z
+CUST-0032,Cascade Supply,Portland,OR,Northwest,B,50000,true,2022-08-19,2025-07-12T15:35:00Z
+CUST-0033,Bitterroot Beverage,Great Falls,MT,Mountain,A,25000,false,2021-12-31,2025-10-18T08:53:00Z
+CUST-0034,Willamette Beverage,Eugene,OR,Northwest,A,50000,true,2023-03-17,2025-06-11T13:13:00Z
+C00035,Ridgeline Distributors,Billings,MT,Mountain,B,,true,2023-06-11,2025-07-10T11:55:00Z
+CUST-0036,Summit Paper Co,Spokane,WA,Northwest,A,100000,true,2023-06-22,2025-08-03T12:10:00Z
+CUST-0037,Tamarack Distributors,Salt Lake City,UT,Mountain,B,25000,true,2022-05-30,2025-07-22T15:22:00Z
+CUST-0038,Ridgeline Foods,Portland,OR,Northwest,A,50000,true,2022-09-22,2025-06-18T12:22:00Z
+CUST-0039,Palouse Paper Co,Billings,MT,Mountain,C,,true,2021-04-26,2025-06-30T12:11:00Z
+CUST-0040,Snake River Supply,Missoula,MT,Mountain,A,250000,true,2022-12-03,2025-09-20T17:32:00Z
+CUST-0041,Bitterroot Hardware,Tacoma,WA,Northwest,B,25000,true,2021-03-04,2025-10-12T16:43:00Z
+C00042,Tamarack Foods,Great Falls,MT,Mountain,B,25000,false,2023-01-06,2025-08-20T09:46:00Z
+CUST-0043,Snake River Beverage,Fort Collins,CO,Mountain,B,250000,true,2022-10-27,2025-10-20T10:12:00Z
+CUST-0044,Big Sky Paper Co,Medford,OR,Northwest,C,50000,true,2022-11-07,2025-09-12T16:53:00Z
+CUST-0045,Snake River Ag Partners,Seattle,WA,Northwest,B,,true,2022-12-20,2025-09-28T15:28:00Z
+CUST-0046,Ridgeline Beverage,Billings,MT,Mountain,B,50000,true,2022-10-03,2025-10-10T17:21:00Z
+CUST-0047,Ridgeline Ag Partners,Tacoma,WA,Northwest,B,50000,true,2021-06-03,2025-08-02T15:39:00Z
+CUST-0048,Columbia Outdoor,Denver,CO,Mountain,B,,true,2023-04-26,2025-10-05T14:15:00Z
+C00049,Big Sky Supply,Spokane,WA,Northwest,C,25000,true,2022-05-23,2025-07-16T16:29:00Z
+CUST-0050,Palouse Foods,Seattle,WA,Northwest,C,25000,true,2023-10-08,2025-10-14T16:38:00Z
+CUST-0051,Front Range Hardware,Eugene,OR,Northwest,C,,true,2024-03-27,2025-09-23T10:47:00Z
+CUST-0052,Front Range Outdoor,Denver,CO,Mountain,B,50000,true,2022-09-19,2025-10-12T15:40:00Z
+CUST-0053,Snake River Outdoor,Yakima,WA,Northwest,A,100000,true,2023-01-17,2025-08-21T16:05:00Z
+CUST-0054,Summit Foods,Spokane,WA,Northwest,B,50000,true,2021-07-10,2025-09-15T14:21:00Z
+CUST-0055,Front Range Paper Co,Idaho Falls,ID,Northwest,A,250000,true,2024-06-09,2025-06-06T17:24:00Z
+C00056,Cascade Industrial,Boise,ID,Northwest,B,250000,true,2023-07-07,2025-10-16T16:51:00Z
+CUST-0057,Ridgeline Outdoor,Missoula,MT,Mountain,B,250000,true,2023-05-06,2025-08-26T14:46:00Z
+CUST-0058,Front Range Building Products,Spokane,WA,Northwest,C,,true,2023-05-16,2025-10-23T08:05:00Z
+CUST-0059,Bitterroot Building Products,Billings,MT,Mountain,C,50000,true,2023-04-16,2025-08-23T11:29:00Z
+CUST-0060,Wasatch Paper Co,Eugene,OR,Northwest,B,250000,true,2021-08-15,2025-09-29T08:47:00Z
+CUST-0061,Cascade Industrial,Idaho Falls,ID,Northwest,B,25000,true,2021-05-22,2025-06-08T11:12:00Z
+CUST-0062,Cascade Hardware,Denver,CO,Mountain,B,50000,true,2021-10-21,2025-10-23T11:29:00Z
+C00063,Snake River Industrial,Great Falls,MT,Mountain,B,,false,2021-10-21,2025-07-12T12:06:00Z
+CUST-0064,Cascade Ag Partners,Missoula,MT,Mountain,B,250000,true,2022-04-11,2025-06-20T17:44:00Z
+CUST-0065,Big Sky Foods,Denver,CO,Mountain,A,100000,true,2021-11-03,2025-10-23T08:22:00Z
+CUST-0066,Bitterroot Industrial,Idaho Falls,ID,Northwest,A,100000,true,2023-07-09,2025-10-04T09:27:00Z
+CUST-0067,Big Sky Outdoor,Eugene,OR,Northwest,C,250000,true,2024-02-02,2025-08-09T17:51:00Z
+CUST-0068,Palouse Outdoor,Fort Collins,CO,Mountain,B,,true,2022-07-16,2025-06-23T12:56:00Z
+CUST-0069,Ridgeline Outdoor,Boise,ID,Northwest,B,250000,true,2023-12-08,2025-08-23T10:31:00Z
+C00070,Wasatch Ag Partners,Yakima,WA,Northwest,B,,true,2022-09-17,2025-10-21T08:33:00Z
+CUST-0071,Columbia Foods,Yakima,WA,Northwest,C,250000,true,2022-07-06,2025-09-30T15:28:00Z
+CUST-0072,Cascade Distributors,Salt Lake City,UT,Mountain,B,250000,true,2022-11-18,2025-10-27T13:30:00Z
+CUST-0073,Palouse Industrial,Idaho Falls,ID,Northwest,B,,true,2023-09-16,2025-08-09T12:16:00Z
+CUST-0074,Columbia Foods,Yakima,WA,Northwest,B,,false,2022-03-15,2025-07-20T11:47:00Z
+CUST-0075,Snake River Hardware,Boise,ID,Northwest,C,,true,2021-09-22,2025-07-20T12:14:00Z
+CUST-0076,Summit Ag Partners,Eugene,OR,Northwest,A,,true,2021-06-02,2025-06-14T16:18:00Z
+C00077,Summit Outdoor,Great Falls,MT,Mountain,A,25000,true,2023-10-18,2025-10-01T15:21:00Z
+CUST-0078,Cascade Ag Partners,Spokane,WA,Northwest,C,250000,true,2021-07-12,2025-09-11T15:04:00Z
+CUST-0079,Big Sky Supply,Missoula,MT,Mountain,B,,false,2021-08-22,2025-08-03T09:35:00Z
+CUST-0080,Bitterroot Hardware,Salt Lake City,UT,Mountain,B,,true,2024-02-04,2025-09-06T15:58:00Z
+CUST-0081,Snake River Hardware,Boise,ID,Northwest,C,100000,true,2021-07-02,2025-06-26T11:40:00Z
+CUST-0082,Snake River Distributors,Yakima,WA,Northwest,B,50000,true,2022-01-15,2025-06-01T14:28:00Z
+CUST-0083,Willamette Outdoor,Great Falls,MT,Mountain,B,50000,true,2022-10-01,2025-09-25T09:43:00Z
+C00084,Snake River Hardware,Yakima,WA,Northwest,C,50000,true,2024-03-20,2025-07-28T10:58:00Z
+CUST-0085,Summit Distributors,Portland,OR,Northwest,A,100000,true,2024-05-09,2025-08-13T15:07:00Z
+CUST-0086,Tamarack Ag Partners,Boise,ID,Northwest,C,100000,true,2023-12-07,2025-09-21T09:38:00Z
+CUST-0087,Bitterroot Industrial,Seattle,WA,Northwest,C,25000,true,2024-05-22,2025-10-29T08:48:00Z
+CUST-0088,Snake River Hardware,Billings,MT,Mountain,A,50000,true,2023-08-23,2025-08-11T10:37:00Z
+CUST-0089,Big Sky Outdoor,Medford,OR,Northwest,C,250000,true,2023-01-12,2025-08-22T09:54:00Z
+CUST-0090,Wasatch Paper Co,Spokane,WA,Northwest,C,100000,true,2023-05-30,2025-10-19T08:29:00Z
+C00091,Wasatch Ag Partners,Tacoma,WA,Northwest,B,250000,true,2021-03-03,2025-10-17T15:26:00Z
+CUST-0092,Ridgeline Beverage,Seattle,WA,Northwest,B,250000,true,2021-06-14,2025-07-23T12:35:00Z
+CUST-0093,Snake River Outdoor,Spokane,WA,Northwest,C,250000,true,2022-07-04,2025-07-11T12:35:00Z
+CUST-0094,Palouse Paper Co,Seattle,WA,Northwest,A,25000,true,2021-10-27,2025-07-10T15:59:00Z
+CUST-0095,Snake River Beverage,Great Falls,MT,Mountain,C,250000,true,2023-10-24,2025-08-02T15:35:00Z
+CUST-0096,Bitterroot Foods,Spokane,WA,Northwest,C,,true,2021-12-05,2025-06-18T12:49:00Z
+CUST-0097,Bitterroot Industrial,Salt Lake City,UT,Mountain,C,,true,2021-03-06,2025-08-12T12:53:00Z
+C00098,Willamette Outdoor,Missoula,MT,Mountain,C,250000,true,2023-02-05,2025-08-25T16:48:00Z
+CUST-0099,Bitterroot Outdoor,Idaho Falls,ID,Northwest,C,50000,false,2022-07-03,2025-10-25T14:14:00Z
+CUST-0100,Bitterroot Supply,Denver,CO,Mountain,B,250000,true,2023-04-20,2025-09-07T10:31:00Z
+CUST-0101,Summit Beverage,Seattle,WA,Northwest,C,100000,true,2023-08-19,2025-06-26T16:58:00Z
+CUST-0102,Cascade Building Products,Boise,ID,Northwest,B,50000,true,2022-08-25,2025-08-26T17:44:00Z
+CUST-0103,Big Sky Distributors,Medford,OR,Northwest,C,,true,2022-12-09,2025-10-03T16:02:00Z
+CUST-0104,Columbia Foods,Missoula,MT,Mountain,C,100000,false,2021-09-02,2025-09-20T09:48:00Z
+C00105,Tamarack Distributors,Billings,MT,Mountain,B,100000,true,2021-06-03,2025-08-23T08:18:00Z
+CUST-0106,Wasatch Paper Co,Eugene,OR,Northwest,A,,true,2022-03-04,2025-07-14T10:05:00Z
+CUST-0107,Bitterroot Hardware,Missoula,MT,Mountain,C,250000,true,2021-12-19,2025-07-30T15:40:00Z
+CUST-0108,Front Range Ag Partners,Portland,OR,Northwest,C,250000,true,2024-03-24,2025-07-11T09:28:00Z
+CUST-0109,Willamette Ag Partners,Eugene,OR,Northwest,C,250000,true,2023-09-22,2025-08-17T11:24:00Z
+CUST-0110,Front Range Distributors,Denver,CO,Mountain,B,,true,2022-10-27,2025-08-15T08:53:00Z
+CUST-0111,Bitterroot Ag Partners,Billings,MT,Mountain,A,25000,true,2023-12-13,2025-08-13T11:38:00Z
+C00112,Wasatch Foods,Salt Lake City,UT,Mountain,C,,true,2021-12-06,2025-06-25T08:19:00Z
+CUST-0113,Front Range Supply,Salt Lake City,UT,Mountain,B,50000,true,2022-10-26,2025-08-23T14:11:00Z
+CUST-0114,Summit Beverage,Yakima,WA,Northwest,C,100000,true,2022-09-10,2025-07-13T12:58:00Z
+CUST-0115,Front Range Ag Partners,Denver,CO,Mountain,C,100000,true,2023-10-16,2025-06-20T10:48:00Z
+CUST-0116,Big Sky Paper Co,Yakima,WA,Northwest,C,,true,2023-05-18,2025-06-04T12:34:00Z
+CUST-0117,Front Range Industrial,Tacoma,WA,Northwest,C,100000,true,2023-03-31,2025-06-28T11:30:00Z
+CUST-0118,Willamette Beverage,Seattle,WA,Northwest,B,,true,2021-07-08,2025-09-27T12:41:00Z
+C00119,Columbia Building Products,Medford,OR,Northwest,A,25000,true,2023-12-04,2025-06-30T09:15:00Z
+CUST-0120,Palouse Building Products,Fort Collins,CO,Mountain,B,100000,true,2024-03-11,2025-09-16T17:47:00Z
+CUST-0121,Summit Paper Co,Great Falls,MT,Mountain,C,250000,true,2022-09-24,2025-06-09T13:13:00Z
+CUST-0122,Front Range Foods,Boise,ID,Northwest,C,25000,false,2023-03-23,2025-10-18T13:03:00Z
+CUST-0123,Snake River Foods,Medford,OR,Northwest,C,250000,true,2022-05-09,2025-06-06T08:50:00Z
+CUST-0124,Ridgeline Building Products,Eugene,OR,Northwest,C,50000,true,2024-04-09,2025-07-24T17:13:00Z
+CUST-0125,Ridgeline Industrial,Denver,CO,Mountain,C,,true,2021-12-22,2025-07-04T16:16:00Z
+C00126,Summit Distributors,Salt Lake City,UT,Mountain,C,25000,true,2023-03-04,2025-07-31T17:20:00Z
+CUST-0127,Summit Ag Partners,Seattle,WA,Northwest,A,250000,true,2021-07-09,2025-09-30T15:49:00Z
+CUST-0128,Palouse Hardware,Eugene,OR,Northwest,A,,true,2021-05-28,2025-10-12T12:29:00Z
+CUST-0129,Cascade Supply,Billings,MT,Mountain,C,250000,true,2021-10-08,2025-10-04T15:04:00Z
+CUST-0130,Columbia Industrial,Fort Collins,CO,Mountain,C,25000,true,2024-06-11,2025-10-19T13:24:00Z
+CUST-0131,Palouse Ag Partners,Missoula,MT,Mountain,B,,true,2021-10-21,2025-10-20T11:27:00Z
+CUST-0132,Ridgeline Paper Co,Boise,ID,Northwest,B,250000,true,2021-09-11,2025-08-20T14:20:00Z
+C00133,Snake River Industrial,Billings,MT,Mountain,C,250000,true,2021-08-22,2025-06-24T14:06:00Z
+CUST-0134,Tamarack Industrial,Great Falls,MT,Mountain,C,,true,2024-04-24,2025-10-22T13:42:00Z
+CUST-0135,Bitterroot Industrial,Tacoma,WA,Northwest,C,250000,true,2021-06-14,2025-08-13T17:19:00Z
+CUST-0136,Columbia Hardware,Eugene,OR,Northwest,B,50000,true,2022-06-03,2025-06-28T13:54:00Z
+CUST-0137,Wasatch Distributors,Idaho Falls,ID,Northwest,C,,true,2023-07-27,2025-10-22T17:39:00Z
+CUST-0138,Big Sky Beverage,Billings,MT,Mountain,A,100000,true,2022-09-11,2025-08-19T13:22:00Z
+CUST-0139,Summit Building Products,Seattle,WA,Northwest,B,250000,true,2021-05-02,2025-06-24T16:13:00Z
+C00140,Bitterroot Outdoor,Medford,OR,Northwest,B,100000,true,2022-12-25,2025-10-24T17:05:00Z

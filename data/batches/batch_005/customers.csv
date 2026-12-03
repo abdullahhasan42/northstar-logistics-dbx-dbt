@@ -1,0 +1,4 @@
+customer_id,customer_name,city,state,region,tier,credit_limit_usd,active_flag,created_at,updated_at
+CUST-0087,Bitterroot Industrial,Seattle,WA,Northwest,A,100000,true,2024-05-22,2026-11-27T12:00:00Z
+CUST-0040,Snake River Supply,Missoula,MT,Mountain,B,250000,true,2022-12-03,2026-11-27T19:00:00Z
+CUST-0012,Wasatch Ag Partners,Fort Collins,CO,Mountain,C,50000,true,2021-08-09,2026-11-27T15:00:00Z

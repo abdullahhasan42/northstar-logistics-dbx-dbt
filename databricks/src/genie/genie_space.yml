@@ -1,0 +1,120 @@
+# Source for the Northstar Genie space. build_genie_space.py turns this into
+# northstar_ops.geniespace.json, which the bundle deploys (resources/genie.yml).
+# Genie only sees northstar.serving, so the model_source switch reaches it too.
+
+title: Northstar operations
+description: Ask about on-time delivery, lanes, drivers, fuel cost per mile and data health at Northstar.
+
+tables:
+  - identifier: northstar.serving.fct_shipments
+    description: One row per shipment, current version. Quarantined rows are excluded.
+  - identifier: northstar.serving.fct_tracking_events
+    description: Tracking milestones per shipment, timestamps in UTC.
+  - identifier: northstar.serving.rpt_on_time_performance
+    description: Weekly on-time counts by origin state and carrier, delivered shipments only (definition v2).
+  - identifier: northstar.serving.rpt_driver_scorecard
+    description: Delivery performance per driver.
+  - identifier: northstar.serving.rpt_fuel_cost_per_mile
+    description: Fuel spend, gallons and loaded miles per vehicle and month.
+  - identifier: northstar.serving.rpt_lane_delay_percentiles
+    description: Median and 90th percentile delivery delay per state-to-state lane.
+  - identifier: northstar.serving.health_quarantine
+    description: Rows kept out of the marts and the first rule each one broke.
+  - identifier: northstar.serving.health_late_corrections
+    description: Shipment rows per landed file, split into new shipments, status moves, late corrections and same-file re-sends.
+  - identifier: northstar.serving.health_parity
+    description: Latest parity check between the dbt and native tracks.
+  - identifier: northstar.serving.health_freshness
+    description: Last bronze load per feed.
+
+instructions: |
+  Northstar is a regional freight carrier in the Northwest and Mountain West. Use these definitions.
+
+  On-time rate (definition v2): on-time deliveries divided by delivered shipments that have a proof-of-delivery date. In rpt_on_time_performance that is sum(on_time_count) / sum(dated_delivery_count). Never divide by delivered_count: undated deliveries are reported separately as undated_delivery_count and are neither on time nor late. In fct_shipments use count_if(is_on_time) / count_if(status = 'Delivered' AND NOT delivery_date_missing). Show rates as percentages with one decimal.
+
+  Late: delivered after the planned delivery date. delivery_delay_days is actual minus planned, in days; negative means early.
+
+  Lane: the origin state and destination state of a shipment, written like WA-MT (column lane). Lane questions use rpt_lane_delay_percentiles unless they need shipment detail.
+
+  Late correction: a shipment the TMS re-sends in a later file after it was already Delivered, usually a proof-of-delivery date that finally arrived or a rebill. health_late_corrections counts them per landed file in late_corrections. A status move is a re-send of a shipment that was still open.
+
+  Quarantine: a row that broke a structural rule (missing key, unparseable date or weight, weight outside 1 to 50,000 lbs, unknown status). Quarantined rows are kept in health_quarantine and never reach the marts.
+
+  Weeks start on Monday and are based on the planned delivery date. Money is in US dollars. Fuel cost per mile is per loaded mile: sum(fuel_cost_usd) / sum(loaded_miles).
+
+sample_questions:
+  - What is the on-time rate by carrier?
+  - How has the weekly on-time rate moved over the last 12 weeks?
+  - Which lanes have the worst 90th percentile delay?
+  - Which drivers are below 80% on time?
+  - What does fuel cost per loaded mile look like by month?
+  - How many late corrections arrived in each daily file?
+
+example_sqls:
+  - question: What is the on-time rate by carrier?
+    sql: |
+      SELECT carrier_name,
+             round(100 * sum(on_time_count) / sum(dated_delivery_count), 1) AS on_time_pct,
+             sum(delivered_count) AS delivered
+      FROM northstar.serving.rpt_on_time_performance
+      GROUP BY carrier_name
+      ORDER BY on_time_pct DESC
+  - question: Which lanes have the worst 90th percentile delay?
+    sql: |
+      SELECT lane, delivered_count, p50_delay_days, p90_delay_days
+      FROM northstar.serving.rpt_lane_delay_percentiles
+      ORDER BY p90_delay_days DESC, avg_delay_days DESC
+      LIMIT 10
+  - question: How many late corrections arrived in each daily file?
+    sql: |
+      SELECT batch, landed_at, late_corrections, status_moves, new_shipments
+      FROM northstar.serving.health_late_corrections
+      WHERE batch <> 'history'
+      ORDER BY batch
+
+benchmarks:
+  - question: What is the overall on-time rate?
+    sql: |
+      SELECT round(100 * sum(on_time_count) / sum(dated_delivery_count), 1) AS on_time_pct
+      FROM northstar.serving.rpt_on_time_performance
+  - question: Which carrier has the lowest on-time rate?
+    sql: |
+      SELECT carrier_name
+      FROM northstar.serving.rpt_on_time_performance
+      GROUP BY carrier_name
+      ORDER BY sum(on_time_count) / sum(dated_delivery_count) ASC
+      LIMIT 1
+  - question: How many delivered shipments have no delivery date?
+    sql: |
+      SELECT sum(undated_delivery_count) AS undated_deliveries
+      FROM northstar.serving.rpt_on_time_performance
+  - question: Which lane has the highest average delivery delay?
+    sql: |
+      SELECT lane
+      FROM northstar.serving.rpt_lane_delay_percentiles
+      ORDER BY avg_delay_days DESC
+      LIMIT 1
+  - question: Which driver with at least 150 deliveries has the lowest on-time rate?
+    sql: |
+      SELECT driver_name
+      FROM northstar.serving.rpt_driver_scorecard
+      WHERE delivered_shipments >= 150
+      ORDER BY on_time_rate ASC
+      LIMIT 1
+  - question: Which vehicle type has the highest fuel cost per loaded mile?
+    sql: |
+      SELECT vehicle_type
+      FROM northstar.serving.rpt_fuel_cost_per_mile
+      WHERE loaded_miles > 0
+      GROUP BY vehicle_type
+      ORDER BY sum(fuel_cost_usd) / sum(loaded_miles) DESC
+      LIMIT 1
+  - question: How many late corrections arrived in total across the daily files?
+    sql: |
+      SELECT sum(late_corrections) AS late_corrections
+      FROM northstar.serving.health_late_corrections
+      WHERE batch <> 'history'
+  - question: How many rows are in quarantine?
+    sql: |
+      SELECT count(*) AS quarantined_rows
+      FROM northstar.serving.health_quarantine

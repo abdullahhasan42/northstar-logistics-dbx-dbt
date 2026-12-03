@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: fct_shipments
+    description: >
+      One row per shipment, latest version, quarantined rows excluded. Change
+      data feed is on, so downstream consumers can read just what each merge
+      touched; liquid clustering on planned_delivery_date keeps weekly scans small.
+    columns:
+      - name: shipment_id
+        description: TMS business key.
+        data_tests: [not_null, unique]
+      - name: customer_id
+        description: Normalised CUST-#### key. Null for the 1.5% of rows the TMS sent without one.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+              config:
+                severity: warn
+      - name: lane
+        description: Origin state and destination state, e.g. WA-MT.
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Created', 'PickedUp', 'InTransit', 'Delivered', 'Exception', 'Returned']
+      - name: weight_lbs
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 50000
+      - name: is_on_time
+        description: '{{ doc("col_is_on_time") }}'
+      - name: delivery_date_missing
+        description: '{{ doc("col_delivery_date_missing") }}'
+      - name: delivery_delay_days
+        description: Actual minus planned delivery date, in days. Negative means early.
+      - name: margin_usd
+        description: revenue_usd minus cost_usd. Null when the TMS sent no revenue.
+      - name: _loaded_at
+        description: '{{ doc("col_ingested_at") }}'
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "actual_delivery_date is null or status = 'Delivered'"
+
+  - name: fct_tracking_events
+    description: Clean tracking milestones in UTC, built monthly with microbatch.
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: shipment_id
+        data_tests: [not_null]
+      - name: event_ts
+        description: '{{ doc("col_event_ts") }}'
+        data_tests: [not_null]

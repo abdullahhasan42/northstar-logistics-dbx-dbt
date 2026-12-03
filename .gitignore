@@ -1,0 +1,29 @@
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# Databricks bundle state
+.databricks/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets: connection values come from the environment, never from files in the repo
+.env
+.env.*
+!.env.example
+profiles.yml
+
+# Local scratch and the original starter kept for reference
+.scratch/
+_starter/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

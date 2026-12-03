@@ -1,0 +1,41 @@
+# Copy to ~/.dbt/profiles.yml, or point DBT_PROFILES_DIR at a folder holding it.
+# Nothing secret lives here: every connection value comes from the environment.
+#
+#   DATABRICKS_HOST       workspace host, with or without https://
+#   DATABRICKS_HTTP_PATH  SQL warehouse HTTP path
+#   DATABRICKS_TOKEN      personal access token
+#   DBT_DEV_SCHEMA        optional sandbox prefix (default dbt_dev)
+#
+# Schema routing lives in macros/generate_schema_name.sql:
+#   dev   -> <DBT_DEV_SCHEMA>_staging, <DBT_DEV_SCHEMA>_marts, ...
+#   ci    -> everything in dbt_ci
+#   prod  -> dbt_staging, dbt_marts, dbt_snapshots, dbt_seeds
+
+northstar_logistics:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      catalog: northstar
+      schema: "{{ env_var('DBT_DEV_SCHEMA', 'dbt_dev') }}"
+      host: "{{ env_var('DATABRICKS_HOST') | replace('https://', '') | replace('/', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4
+      connect_timeout: 300
+    ci:
+      type: databricks
+      catalog: northstar
+      schema: dbt_ci
+      host: "{{ env_var('DATABRICKS_HOST') | replace('https://', '') | replace('/', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4
+    prod:
+      type: databricks
+      catalog: northstar
+      schema: dbt
+      host: "{{ env_var('DATABRICKS_HOST') | replace('https://', '') | replace('/', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4

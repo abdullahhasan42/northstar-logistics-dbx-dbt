@@ -1,0 +1,96 @@
+driver_id,driver_name,license_class,home_terminal,hire_date,status,safety_score
+DRV0001,Tessa Tran,CDL-A,Portland,2017-01-19,Active,4.3
+DRV0002,Caleb Ingram,CDL-A,Eugene,2015-04-12,Active,5.0
+DRV0003,Megan Pruitt,CDL-A,Denver,2014-07-06,Active,4.1
+DRV0004,Hannah Jensen,CDL-B,Great Falls,2015-07-17,Active,4.4
+DRV0005,Isaac Yazzie,CDL-A,Boise,2018-04-07,Active,4.8
+DRV0006,Luis Lindqvist,CDL-A,Fort Collins,2022-04-28,Active,4.8
+DRV0007,Victor Kowalski,CDL-A,Yakima,2018-07-15,Active,2.9
+DRV0008,Maria Kowalski,CDL-A,Yakima,2019-02-28,Active,4.9
+DRV0009,Victor Dalton,CDL-A,Yakima,2018-06-29,Active,4.3
+DRV0010,Leah Holt,CDL-A,Boise,2014-11-09,Active,5.0
+DRV0011,Iris Zimmerman,CDL-A,Idaho Falls,2024-09-29,Active,4.2
+DRV0012,Priya Ingram,CDL-A,Yakima,2015-09-19,Active,4.3
+DRV0013,Tessa Underwood,CDL-A,Great Falls,2020-04-28,Active,4.6
+DRV0014,Megan Underwood,CDL-A,Yakima,2017-08-16,OnLeave,5.0
+DRV0015,Ana Pruitt,CDL-A,Denver,2022-12-06,Active,4.7
+DRV0016,Owen Ortega,CDL-A,Seattle,2018-02-19,Active,4.0
+DRV0017,Victor Chen,CDL-A,Eugene,2018-04-24,Active,3.5
+DRV0018,Iris Brooks,CDL-A,Great Falls,2020-05-30,Active,5.0
+DRV0019,Priya Brooks,CDL-A,Great Falls,2024-01-31,Active,5.0
+DRV0020,Joy Fischer,CDL-A,Idaho Falls,2018-11-29,Terminated,4.4
+DRV0021,Samuel Lindqvist,CDL-B,Billings,2018-08-02,Active,5.0
+DRV0022,Joy Underwood,CDL-A,Spokane,2015-01-23,Active,4.6
+DRV0023,Victor Vance,CDL-B,Yakima,2023-10-17,Active,5.0
+DRV0024,Cole Lindqvist,CDL-A,Medford,2021-10-31,Active,3.9
+DRV0025,Ana Jensen,CDL-A,Medford,2022-11-17,Active,4.2
+DRV0026,Ben Vance,CDL-B,Portland,2021-03-31,Active,4.2
+DRV0027,Owen Fischer,CDL-B,Spokane,2024-08-17,Active,4.7
+DRV0028,Priya Chen,CDL-A,Great Falls,2015-02-19,Active,4.5
+DRV0029,Elena Brooks,CDL-A,Great Falls,2020-12-06,Active,5.0
+DRV0030,Dana Whitaker,CDL-A,Great Falls,2024-02-15,Active,4.9
+DRV0031,Luis Yazzie,CDL-A,Missoula,2020-11-05,Active,5.0
+DRV0032,Wyatt Holt,CDL-A,Great Falls,2022-10-18,Active,4.3
+DRV0033,Megan Ortega,CDL-A,Denver,2022-09-23,Active,4.1
+DRV0034,Dana Garner,CDL-B,Boise,2023-10-16,Active,5.0
+DRV0035,Wyatt Dalton,CDL-A,Eugene,2023-07-19,Active,4.7
+DRV0036,Nora Quinn,CDL-A,Billings,2015-01-11,Terminated,4.4
+DRV0037,Samuel Alvarez,CDL-A,Billings,2019-08-19,Active,4.8
+DRV0038,Diego Alvarez,CDL-A,Portland,2023-05-31,Active,4.8
+DRV0039,James Jensen,CDL-B,Missoula,2021-10-22,Active,4.9
+DRV0040,Andre Alvarez,CDL-B,Seattle,2016-11-14,Active,4.3
+DRV0041,Andre Quinn,CDL-A,Great Falls,2017-03-26,Active,4.1
+DRV0042,Joy Tran,CDL-A,Portland,2023-05-21,OnLeave,4.4
+DRV0043,Elena Sorensen,CDL-A,Boise,2017-04-08,Active,4.7
+DRV0044,Caleb Fischer,CDL-A,Portland,2019-11-15,Terminated,4.7
+DRV0045,Elena Quinn,CDL-A,Billings,2023-10-18,Active,4.0
+DRV0046,Grace Yazzie,CDL-A,Great Falls,2014-10-04,Active,4.8
+DRV0047,Tessa Sorensen,CDL-A,Spokane,2015-07-01,Active,4.3
+DRV0048,Marcus Zimmerman,CDL-A,Idaho Falls,2019-05-15,Active,5.0
+DRV0049,Tessa Ortega,CDL-A,Salt Lake City,2014-06-29,Active,4.4
+DRV0050,Owen Quinn,CDL-A,Fort Collins,2020-02-03,Active,4.1
+DRV0051,Owen Lindqvist,CDL-B,Seattle,2023-09-17,Active,3.7
+DRV0052,Caleb Morales,CDL-A,Billings,2017-10-20,Terminated,5.0
+DRV0053,Cole Quinn,CDL-A,Portland,2022-02-26,Active,5.0
+DRV0054,Marcus Ramsey,CDL-A,Portland,2014-11-24,Active,5.0
+DRV0055,Kara Nakamura,CDL-A,Missoula,2017-12-10,Active,5.0
+DRV0056,Andre Nakamura,CDL-A,Great Falls,2024-08-18,Active,4.2
+DRV0057,Elena Yazzie,CDL-A,Seattle,2015-08-08,Active,4.6
+DRV0058,Priya Chen,CDL-A,Medford,2018-02-09,Active,4.6
+DRV0059,Priya Vance,CDL-A,Spokane,2018-03-04,Active,4.4
+DRV0060,Samuel Morales,CDL-A,Denver,2016-10-19,Terminated,4.4
+DRV0061,Elena Morales,CDL-B,Portland,2016-12-08,Active,4.3
+DRV0062,Andre Jensen,CDL-A,Missoula,2016-03-30,Active,4.5
+DRV0063,Iris Whitaker,CDL-A,Portland,2023-02-02,Active,4.0
+DRV0064,Samuel Whitaker,CDL-A,Eugene,2017-04-04,OnLeave,4.1
+DRV0065,Cole Whitaker,CDL-A,Great Falls,2018-01-20,Active,3.7
+DRV0066,Priya Holt,CDL-A,Seattle,2018-01-18,Active,4.4
+DRV0067,Wyatt Espinoza,CDL-A,Portland,2014-09-27,Active,5.0
+DRV0068,Elena Nakamura,CDL-A,Fort Collins,2020-06-12,Active,3.5
+DRV0069,Nora Ortega,CDL-A,Spokane,2015-06-10,OnLeave,3.6
+DRV0070,Marcus Zimmerman,CDL-B,Billings,2019-08-22,OnLeave,4.1
+DRV0071,Priya Jensen,CDL-A,Spokane,2024-06-25,Active,4.4
+DRV0072,Iris Jensen,CDL-B,Denver,2016-03-15,Active,5.0
+DRV0073,Owen Tran,CDL-A,Eugene,2021-03-10,Active,4.8
+DRV0074,Luis Tran,CDL-A,Yakima,2017-10-14,Active,4.2
+DRV0075,Maria Chen,CDL-A,Medford,2022-08-25,Active,5.0
+DRV0076,Caleb Tran,CDL-A,Missoula,2023-12-21,Active,4.7
+DRV0077,Isaac Holt,CDL-B,Medford,2018-07-22,Active,5.0
+DRV0078,Nora Nakamura,CDL-A,Salt Lake City,2017-10-25,Active,4.5
+DRV0079,Ben Lindqvist,CDL-B,Boise,2022-07-13,Active,5.0
+DRV0080,Nora Dalton,CDL-A,Salt Lake City,2015-08-01,Active,4.9
+DRV0081,Andre Nakamura,CDL-A,Fort Collins,2024-02-13,Active,5.0
+DRV0082,Leah Garner,CDL-A,Missoula,2019-10-10,Active,5.0
+DRV0083,Ana Morales,CDL-A,Salt Lake City,2016-05-31,Active,3.9
+DRV0084,Andre Underwood,CDL-A,Denver,2020-01-08,Active,4.2
+DRV0085,Grace Yazzie,CDL-A,Billings,2018-02-07,Active,4.4
+DRV0086,Samuel Ramsey,CDL-A,Billings,2019-08-28,Active,3.9
+DRV0087,Andre Vance,CDL-A,Boise,2024-12-07,Active,5.0
+DRV0088,Wyatt Lindqvist,CDL-A,Salt Lake City,2020-10-03,Active,5.0
+DRV0089,Priya Whitaker,CDL-A,Missoula,2019-10-29,Active,4.8
+DRV0090,Leah Tran,CDL-A,Billings,2020-11-30,Active,4.8
+DRV0091,Dana Quinn,CDL-A,Idaho Falls,2020-04-24,Active,5.0
+DRV0092,Luis Dalton,CDL-B,Yakima,2017-06-14,Active,4.2
+DRV0093,Maria Tran,CDL-A,Medford,2022-10-12,Terminated,4.3
+DRV0094,James Sorensen,CDL-A,Eugene,2021-01-20,Active,4.8
+DRV0095,Dana Vance,CDL-A,Yakima,2024-08-19,Active,4.3
