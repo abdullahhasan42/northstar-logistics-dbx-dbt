@@ -63,7 +63,7 @@ For the dbt Analytics Engineering certification, the same marts are built with i
 
 ## Numbers from the runs
 
-From the production deployment on Databricks Free Edition, 2 December 2026, with the history and three daily drops loaded.
+From the production deployment on Databricks Free Edition, with the history and three daily drops loaded.
 
 | | |
 |---|---|
@@ -83,7 +83,7 @@ The two on-time figures differ because v1 divided by every delivery, so a delive
 
 ## Screenshots
 
-Captured from the prod deployment: the dashboard pages and Genie on 3 December 2026, the job run and pipeline graph on 2 December. The Genie frames show agent mode working through one open question about the last twelve weeks of deliveries. The [full tour](assets/tour.gif) also walks through the job run and the pipeline graph.
+Captured from the prod deployment: the dashboard pages, Genie, the job run and pipeline graph. The Genie frames show agent mode working through one open question about the last twelve weeks of deliveries. The [full tour](assets/tour.gif) also walks through the job run and the pipeline graph.
 
 <details>
 <summary>Dashboard pages, Genie, the job run and the pipeline</summary>
