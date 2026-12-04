@@ -2,16 +2,22 @@
 
 The space is defined in `databricks/src/genie/genie_space.yml`, built into
 `northstar_ops.geniespace.json` by `build_genie_space.py`, and deployed by the bundle
-(`resources/genie.yml`). It can only see `northstar.serving`: the six marts and four
-data-health views. Whatever track the serving switch points at is the track Genie answers from.
+(`resources/genie.yml`). It can only see `northstar.serving`: the six reporting marts, the
+five decision marts, the `decision_assumptions` seed and four data-health views. Whatever track
+the serving switch points at is the track Genie answers from.
 
 What it carries:
 
-- Ten tables, each with a one-line description.
+- Sixteen tables, each with a one-line description.
 - One instruction block that defines on-time rate (v2), late, lane, late correction,
-  quarantine, weeks and fuel cost per mile.
-- Six sample questions and three example question-and-SQL pairs.
-- Eight benchmarks: questions stored with the SQL that produces the right answer.
+  quarantine, weeks and fuel cost per mile, plus the decision statuses, where the savings
+  assumptions come from, and that margin is not a lever in this data.
+- Nine sample questions and six example question-and-SQL pairs.
+- Eleven benchmarks: questions stored with the SQL that produces the right answer.
+
+The three decision questions and their benchmarks came on 4 December 2026. They were asked
+once in the Genie UI against the prod space, and all three answers matched the decision
+marts. The API benchmark run below predates them and covers the first eight.
 
 ## Benchmarks run on 2026-12-01
 
