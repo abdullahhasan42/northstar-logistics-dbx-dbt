@@ -3,6 +3,12 @@
   "config": {
     "sample_questions": [
       {
+        "id": "417391166684a48b79f0acbf0b5de8ec",
+        "question": [
+          "What would a fuel-card rule save?"
+        ]
+      },
+      {
         "id": "514f72280417c587929f3ab08f9f75ab",
         "question": [
           "How has the weekly on-time rate moved over the last 12 weeks?"
@@ -33,15 +39,63 @@
         ]
       },
       {
+        "id": "c7b1e726572b0e58ac4bfdb966832921",
+        "question": [
+          "Which drivers should terminal managers coach first?"
+        ]
+      },
+      {
         "id": "f58f54cbbd670c782a5dbf111d054c14",
         "question": [
           "Which lanes have the worst 90th percentile delay?"
+        ]
+      },
+      {
+        "id": "fb88eff606df5a05456270272ccadfb2",
+        "question": [
+          "Where should we move partner volume to cut late deliveries?"
         ]
       }
     ]
   },
   "data_sources": {
     "tables": [
+      {
+        "identifier": "northstar.serving.dec_carrier_mix",
+        "description": [
+          "One row per carrier. On-time against the network and the asset fleet, loads to move, late loads avoided, saving, next step and owner."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.dec_driver_coaching_queue",
+        "description": [
+          "One row per driver. On-time with its 95% Wilson upper bound against the fleet, safety score, tenure, status and next step."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.dec_fuel_policy",
+        "description": [
+          "One row per fuel purchase state. Average price against the cheapest state, gallons a fuel-card rule could move, saving."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.dec_leadership_scorecard",
+        "description": [
+          "One row per planned delivery month. On-time against target with a status, assumed cost of late loads, revenue, margin, fuel cost per loaded mile."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.dec_winter_lane_buffer",
+        "description": [
+          "One row per lane. December to February on-time against the rest of the year, extra transit days to quote, late loads covered, saving."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.decision_assumptions",
+        "description": [
+          "Targets, thresholds and unit costs the dec_ tables use, with what each one stands for."
+        ]
+      },
       {
         "identifier": "northstar.serving.fct_shipments",
         "description": [
@@ -121,7 +175,11 @@
           "\n",
           "Quarantine: a row that broke a structural rule (missing key, unparseable date or weight, weight outside 1 to 50,000 lbs, unknown status). Quarantined rows are kept in health_quarantine and never reach the marts.\n",
           "\n",
-          "Weeks start on Monday and are based on the planned delivery date. Money is in US dollars. Fuel cost per mile is per loaded mile: sum(fuel_cost_usd) / sum(loaded_miles)."
+          "Weeks start on Monday and are based on the planned delivery date. Money is in US dollars. Fuel cost per mile is per loaded mile: sum(fuel_cost_usd) / sum(loaded_miles).\n",
+          "\n",
+          "Decisions: questions about what to do, what to change, who to coach or what something would save use the dec_ tables. Each row has a status: act (change something now), watch (check again later), on track, benchmark (the row others are measured against) or too few (not enough loads to judge). Quote recommended_action and owner_role as they are. Savings in est_saving_usd cover the twelve months in the data and rest on the values in decision_assumptions, such as 150 USD per late load. Say so when you give a saving. The first and last months in dec_leadership_scorecard are partial; leave them out of \"last month\" answers.\n",
+          "\n",
+          "Margin is not a lever in this data: shipment cost is drawn as a random share of revenue, so margin by carrier, lane or customer differs by noise only. If asked where margin can be improved, say that."
         ]
       }
     ],
@@ -138,6 +196,47 @@
           "FROM northstar.serving.rpt_on_time_performance\n",
           "GROUP BY carrier_name\n",
           "ORDER BY on_time_pct DESC"
+        ]
+      },
+      {
+        "id": "60482e50dbb5337a64dbffddfbc0b712",
+        "question": [
+          "Where should we move partner volume to cut late deliveries?"
+        ],
+        "sql": [
+          "SELECT carrier_name, round(100 * on_time_rate, 1) AS on_time_pct,\n",
+          "       round(100 * asset_on_time_rate, 1) AS asset_on_time_pct,\n",
+          "       shift_loads, late_loads_avoided, est_saving_usd, recommended_action\n",
+          "FROM northstar.serving.dec_carrier_mix\n",
+          "WHERE status = 'act'\n",
+          "ORDER BY est_saving_usd DESC"
+        ]
+      },
+      {
+        "id": "a852820d86d91d8e008d3010630df8f5",
+        "question": [
+          "What would a fuel-card rule save?"
+        ],
+        "sql": [
+          "SELECT state, premium_per_gallon, shiftable_gallons, est_saving_usd, recommended_action\n",
+          "FROM northstar.serving.dec_fuel_policy\n",
+          "WHERE status = 'act'\n",
+          "ORDER BY est_saving_usd DESC"
+        ]
+      },
+      {
+        "id": "b77aea1cce8b2f137dea2bb00aca39ea",
+        "question": [
+          "Which drivers should terminal managers coach first?"
+        ],
+        "sql": [
+          "SELECT driver_name, home_terminal, dated_deliveries,\n",
+          "       round(100 * on_time_rate, 1) AS on_time_pct,\n",
+          "       round(100 * on_time_upper_95, 1) AS best_case_pct,\n",
+          "       round(100 * fleet_on_time_rate, 1) AS fleet_pct, safety_score\n",
+          "FROM northstar.serving.dec_driver_coaching_queue\n",
+          "WHERE status = 'act'\n",
+          "ORDER BY on_time_upper_95"
         ]
       },
       {
@@ -245,6 +344,55 @@
             "content": [
               "SELECT count(*) AS quarantined_rows\n",
               "FROM northstar.serving.health_quarantine"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "a37612dbd3274212610f25016a5535c8",
+        "question": [
+          "How much would the fuel-card rule save in total?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT sum(est_saving_usd) AS saving_usd\n",
+              "FROM northstar.serving.dec_fuel_policy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c481d4ca3bb39a80192e8e8596182a08",
+        "question": [
+          "How many drivers are in the coaching queue?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT count(*) AS drivers\n",
+              "FROM northstar.serving.dec_driver_coaching_queue\n",
+              "WHERE status = 'act'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c77cfe19b943e88f794665ea0535ffb0",
+        "question": [
+          "Which lane needs the most extra transit days in winter?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT lane\n",
+              "FROM northstar.serving.dec_winter_lane_buffer\n",
+              "WHERE status = 'act'\n",
+              "ORDER BY buffer_days DESC, est_saving_usd DESC\n",
+              "LIMIT 1"
             ]
           }
         ]

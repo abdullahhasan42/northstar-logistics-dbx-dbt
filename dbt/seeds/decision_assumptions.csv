@@ -1,0 +1,10 @@
+assumption_key,value,unit,basis
+on_time_target,0.88,share,On-time level leadership holds the network to (policy)
+watch_band,0.02,share,How far below a benchmark a rate can sit and still be watched rather than acted on
+cost_per_late_delivery_usd,150,USD,Assumed cost of one late load (re-delivery and detention and service credits). Not in the source data
+carrier_shift_share,0.25,share,Share of a lagging partner's loads the asset fleet could take over
+fuel_shiftable_share,0.40,share,Share of fill-ups in a high-price state that could move to a cheaper state on the same route
+fuel_premium_trigger_usd,0.25,USD per gallon,Price gap to the cheapest state that justifies a fuel-card rule
+min_driver_deliveries,100,deliveries,Fewest dated deliveries before a driver's rate is judged
+winter_gap_trigger,0.05,share,Drop in winter on-time rate on a lane that justifies quoting a longer transit time
+min_winter_deliveries,50,deliveries,Fewest winter deliveries before a lane is judged

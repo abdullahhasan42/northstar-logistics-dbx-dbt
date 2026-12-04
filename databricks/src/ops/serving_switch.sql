@@ -43,6 +43,27 @@ EXECUTE IMMEDIATE view_sql;
 SET VAR view_sql = 'CREATE OR REPLACE VIEW northstar.serving.rpt_lane_delay_percentiles COMMENT "Reads northstar.' || source_schema || '.rpt_lane_delay_percentiles (model_source ' || chosen || ')" AS SELECT * FROM northstar.' || source_schema || '.rpt_lane_delay_percentiles';
 EXECUTE IMMEDIATE view_sql;
 
+-- Decision marts: what to act on, with the owner and the estimated saving.
+
+SET VAR view_sql = 'CREATE OR REPLACE VIEW northstar.serving.dec_leadership_scorecard COMMENT "Reads northstar.' || source_schema || '.dec_leadership_scorecard (model_source ' || chosen || ')" AS SELECT * FROM northstar.' || source_schema || '.dec_leadership_scorecard';
+EXECUTE IMMEDIATE view_sql;
+
+SET VAR view_sql = 'CREATE OR REPLACE VIEW northstar.serving.dec_carrier_mix COMMENT "Reads northstar.' || source_schema || '.dec_carrier_mix (model_source ' || chosen || ')" AS SELECT * FROM northstar.' || source_schema || '.dec_carrier_mix';
+EXECUTE IMMEDIATE view_sql;
+
+SET VAR view_sql = 'CREATE OR REPLACE VIEW northstar.serving.dec_driver_coaching_queue COMMENT "Reads northstar.' || source_schema || '.dec_driver_coaching_queue (model_source ' || chosen || ')" AS SELECT * FROM northstar.' || source_schema || '.dec_driver_coaching_queue';
+EXECUTE IMMEDIATE view_sql;
+
+SET VAR view_sql = 'CREATE OR REPLACE VIEW northstar.serving.dec_winter_lane_buffer COMMENT "Reads northstar.' || source_schema || '.dec_winter_lane_buffer (model_source ' || chosen || ')" AS SELECT * FROM northstar.' || source_schema || '.dec_winter_lane_buffer';
+EXECUTE IMMEDIATE view_sql;
+
+SET VAR view_sql = 'CREATE OR REPLACE VIEW northstar.serving.dec_fuel_policy COMMENT "Reads northstar.' || source_schema || '.dec_fuel_policy (model_source ' || chosen || ')" AS SELECT * FROM northstar.' || source_schema || '.dec_fuel_policy';
+EXECUTE IMMEDIATE view_sql;
+
+SET VAR view_sql = 'CREATE OR REPLACE VIEW northstar.serving.decision_assumptions COMMENT "Targets, thresholds and unit costs behind the decision marts (model_source ' || chosen || ')" AS SELECT assumption_key, value, unit, basis FROM '
+  || CASE chosen WHEN 'dbt' THEN 'northstar.dbt_seeds.decision_assumptions' ELSE 'northstar.silver.decision_assumptions' END;
+EXECUTE IMMEDIATE view_sql;
+
 -- Data health views. The dashboard and Genie read only northstar.serving, so the
 -- operational evidence is exposed here too. Quarantine follows the switch; the rest
 -- describe bronze and ops, which both tracks share.

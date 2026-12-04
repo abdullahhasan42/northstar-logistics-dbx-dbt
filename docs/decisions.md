@@ -87,6 +87,29 @@ parity and freshness are therefore exposed there as views, which the serving swi
 rebuilds. Quarantine follows the switch; the other three describe bronze and ops, which
 both tracks share.
 
+## Decision marts sit on top of the reporting marts
+
+The reporting marts say what happened. Five `dec_` marts say what to do about it: each row
+gets a status (act, watch, on track, and benchmark or too few where they apply), a next
+step, an owner and, where it can be priced, a saving. [decision-guide.md](decision-guide.md)
+lists the questions they answer and who asks them.
+
+They are built only on effects the generator really contains: partner carriers that run
+later than the own fleet, drivers whose reliability varies, mountain lanes that slip in
+winter, and diesel that costs more in Washington and Oregon. Margin is left out on purpose.
+The generator draws each shipment's cost as a random share of its revenue, so margin by
+carrier, lane or customer would only rank noise.
+
+Thresholds and unit costs, such as 150 USD per late load and the 88% on-time target, live
+in the `decision_assumptions` seed. None of them come from a source system, so they sit in
+one reviewed file. The native track reads the same CSV from the landing volume, and
+`serving.decision_assumptions` shows them next to the numbers they drive.
+
+A driver goes into the coaching queue only when the upper end of the 95% Wilson interval
+around their on-time rate is still below the fleet rate. A plain cut-off at, say, 80% would
+flag drivers with few loads and a bad week, and miss steady drivers who are slightly worse
+on many loads.
+
 ## Dashboard and Genie are generated from source files
 
 `build_dashboard.py` writes the dashboard JSON and `build_genie_space.py` writes the

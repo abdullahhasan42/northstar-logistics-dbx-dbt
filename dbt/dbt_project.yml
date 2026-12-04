@@ -57,6 +57,8 @@ models:
         +tags: ["core"]
       reporting:
         +tags: ["reporting"]
+      decisions:
+        +tags: ["decisions"]
 
 seeds:
   northstar_logistics:

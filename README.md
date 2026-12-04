@@ -10,11 +10,15 @@ Every Monday the ops lead at Northstar, a made-up regional carrier in the Northw
 
 ## How it fits together
 
-Daily files land in a Unity Catalog volume. Auto Loader picks them up into bronze, with rescue mode catching columns the partner adds without warning, and COPY INTO loads the facility list. From bronze, two builds run side by side. dbt Core writes six marts to `dbt_marts`, and a Lakeflow pipeline writes the same six, with the same grain and columns, to `gold`.
+Daily files land in a Unity Catalog volume. Auto Loader picks them up into bronze, with rescue mode catching columns the partner adds without warning, and COPY INTO loads the facility list. From bronze, two builds run side by side. dbt Core writes eleven marts to `dbt_marts`, six for reporting and five for decisions, and a Lakeflow pipeline writes the same eleven, with the same grain and columns, to `gold`.
 
-A parity notebook then compares row counts and key sums for every mart. If anything is off, a condition task stops the run. If all 22 checks pass, the serving switch rebuilds the views in `northstar.serving` over whichever track `ops.serving_config` names. The AI/BI dashboard and the Genie space read only those views, so the track underneath can change without either of them noticing.
+A parity notebook then compares row counts and key sums for every mart. If anything is off, a condition task stops the run. If all 39 checks pass, the serving switch rebuilds the views in `northstar.serving` over whichever track `ops.serving_config` names. The AI/BI dashboard and the Genie space read only those views, so the track underneath can change without either of them noticing.
 
 Two jobs drive it. `northstar_main` fires when a new shipments file lands; it ingests, builds both tracks, checks parity, switches serving and refreshes the dashboard. `northstar_nightly` runs the same build and then the Delta upkeep: OPTIMIZE on the two biggest dbt facts, their history copied into `ops.table_history`, a time-travel row-count check, and a RESTORE drill on a deep clone.
+
+## From numbers to decisions
+
+The first dashboard page is for the people who have to act on the numbers. Each band answers one question for one owner. The board sees on-time against an 88% target and what the proposed changes are worth. Directors get three calls: which partner carriers should lose volume, where trucks should buy fuel, and which lanes need a longer transit quote in winter. Terminal managers get a coaching queue of drivers whose gap to the fleet is too large to be chance. Every row has a status, a next step and an owner, and the targets and unit costs behind the savings sit in one seed, `decision_assumptions`, shown at the foot of the page. On the latest run the calls added up to about 143,000 USD a year, most of it from a fuel-card rule for Washington and Oregon. [docs/decision-guide.md](docs/decision-guide.md) lists every question, how it is judged, and what the data can and cannot support.
 
 ## Run it yourself
 
@@ -81,13 +85,16 @@ From the production deployment on Databricks Free Edition, with the history and 
 
 The two on-time figures differ because v1 divided by every delivery, so a delivery with no proof-of-delivery date counted as late. v2 reports those 471 deliveries on their own and leaves them out of the rate. v1 is still published until 31 March 2027 so anyone reading it has time to move.
 
+The five decision marts came later and added 17 parity checks; all 39 passed on their first run.
+
 ## Screenshots
 
-Captured from the prod deployment: the dashboard pages, Genie, the job run and pipeline graph. The Genie frames show agent mode working through one open question about the last twelve weeks of deliveries. The [full tour](assets/tour.gif) also walks through the job run and the pipeline graph.
+Captured from the prod deployment: the dashboard pages, Genie, the job run and pipeline graph. The Genie frames show agent mode working through one open question about the last twelve weeks of deliveries. The [full tour](assets/tour.gif) also walks through the job run and the pipeline graph, and ends on the architecture.
 
 <details>
 <summary>Dashboard pages, Genie, the job run and the pipeline</summary>
 
+<p align="center"><img src="docs/img/dashboard-decisions.png" alt="Decisions page: on-time against the 88% target, savings by lever, and the partner carrier calls" width="800"><br><sub>Decisions</sub></p>
 <p align="center"><img src="docs/img/dashboard-1.png" alt="Weekly on-time page" width="800"><br><sub>Weekly on-time</sub></p>
 <p align="center"><img src="docs/img/dashboard-2.png" alt="Lanes and drivers page" width="800"><br><sub>Lanes and drivers</sub></p>
 <p align="center"><img src="docs/img/dashboard-3.png" alt="Fuel cost per mile page" width="800"><br><sub>Fuel cost per mile</sub></p>

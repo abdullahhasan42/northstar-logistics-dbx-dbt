@@ -243,6 +243,10 @@ CREATE OR REFRESH MATERIALIZED VIEW carriers COMMENT 'Carrier reference, read fr
 SELECT carrier_code, carrier_name, carrier_type
 FROM read_files('/Volumes/northstar/landing/raw_files/reference/carriers.csv', format => 'csv', header => true, inferSchema => false);
 
+CREATE OR REFRESH MATERIALIZED VIEW decision_assumptions COMMENT 'Targets, thresholds and unit costs for the decision marts, read from the same CSV dbt seeds' AS
+SELECT assumption_key, cast(value AS DOUBLE) AS value, unit, basis
+FROM read_files('/Volumes/northstar/landing/raw_files/reference/decision_assumptions.csv', format => 'csv', header => true, inferSchema => false);
+
 CREATE OR REFRESH MATERIALIZED VIEW fuel_transactions (
   CONSTRAINT txn_date_parsed EXPECT (txn_date IS NOT NULL)
 )

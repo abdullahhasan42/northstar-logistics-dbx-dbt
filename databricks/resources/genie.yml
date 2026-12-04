@@ -2,6 +2,6 @@ resources:
   genie_spaces:
     northstar_genie:
       title: Northstar operations
-      description: Ask about on-time delivery, lanes, drivers, fuel cost per mile and data health at Northstar.
+      description: Ask about on-time delivery, lanes, drivers, fuel cost per mile, data health, and what to change at Northstar.
       warehouse_id: ${var.warehouse_id}
       file_path: ../src/genie/northstar_ops.geniespace.json

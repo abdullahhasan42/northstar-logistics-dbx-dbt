@@ -1,6 +1,6 @@
 """Builds northstar_ops.lvdash.json, the AI/BI dashboard the bundle deploys.
 
-The dashboard is generated rather than hand-edited so the four pages stay consistent:
+The dashboard is generated rather than hand-edited so the five pages stay consistent:
 one palette, centred titles, and every dataset reading northstar.serving only, which
 is what lets the model_source switch move the dashboard between the dbt and native
 tracks without touching it.
@@ -12,9 +12,67 @@ import json
 from pathlib import Path
 
 NAVY, SLATE, MIST, AMBER = "#1F3A5F", "#5B6B7F", "#A7B3C2", "#C98A16"
+# A mid blue for lines: navy disappears on the dark canvas, mist on the light one.
+LINE = "#4F86C6"
 OUT = Path(__file__).with_name("northstar_ops.lvdash.json")
 
+# The scorecard's first and last months are partial, so the headline uses complete months only.
+COMPLETE_MONTHS = """WITH m AS (SELECT * FROM northstar.serving.dec_leadership_scorecard),
+        complete AS (SELECT * FROM m WHERE report_month > (SELECT min(report_month) FROM m)
+                                       AND report_month < (SELECT max(report_month) FROM m))"""
+
 DATASETS = {
+    "dec_kpi": ("Decision headline", COMPLETE_MONTHS + """
+        SELECT round(100 * max_by(on_time_rate, report_month), 1) AS last_month_pct,
+               count_if(status = 'act') AS act_months,
+               round(sum(est_late_cost_usd) / 1000, 0) AS late_cost_k
+        FROM complete"""),
+    "dec_trend": ("On-time against target", COMPLETE_MONTHS + """
+        SELECT report_month,
+               round(100 * on_time_rate, 1) AS on_time_pct,
+               round(100 * on_time_target, 1) AS target_pct
+        FROM complete
+        ORDER BY report_month"""),
+    "dec_savings": ("Savings by lever", """
+        SELECT 'Fuel-card rule' AS lever, round(sum(est_saving_usd) / 1000, 1) AS saving_k FROM northstar.serving.dec_fuel_policy
+        UNION ALL
+        SELECT 'Winter transit quotes', round(sum(est_saving_usd) / 1000, 1) FROM northstar.serving.dec_winter_lane_buffer
+        UNION ALL
+        SELECT 'Carrier volume', round(sum(est_saving_usd) / 1000, 1) FROM northstar.serving.dec_carrier_mix"""),
+    "dec_savings_kpi": ("Savings found", """
+        SELECT round(((SELECT sum(est_saving_usd) FROM northstar.serving.dec_fuel_policy)
+                    + (SELECT sum(est_saving_usd) FROM northstar.serving.dec_winter_lane_buffer)
+                    + (SELECT sum(est_saving_usd) FROM northstar.serving.dec_carrier_mix)) / 1000, 0) AS saving_k"""),
+    "dec_carriers": ("Carrier calls", """
+        SELECT carrier_name, round(100 * on_time_rate, 1) AS on_time_pct, status, recommended_action,
+               cast(round(est_saving_usd) AS BIGINT) AS saving_usd
+        FROM northstar.serving.dec_carrier_mix
+        ORDER BY on_time_rate"""),
+    "dec_fuel": ("Fuel calls", """
+        SELECT state, round(premium_per_gallon, 2) AS premium_usd, status, recommended_action,
+               cast(round(est_saving_usd) AS BIGINT) AS saving_usd
+        FROM northstar.serving.dec_fuel_policy
+        ORDER BY premium_per_gallon DESC"""),
+    "dec_lanes": ("Winter lane calls", """
+        SELECT lane, winter_deliveries,
+               round(100 * winter_on_time_rate, 1) AS winter_pct,
+               round(100 * other_on_time_rate, 1) AS other_pct,
+               buffer_days, late_loads_avoided, cast(round(est_saving_usd) AS BIGINT) AS saving_usd
+        FROM northstar.serving.dec_winter_lane_buffer
+        WHERE status = 'act'
+        ORDER BY est_saving_usd DESC, lane"""),
+    "dec_drivers": ("Coaching queue", """
+        SELECT driver_name, home_terminal, dated_deliveries,
+               round(100 * on_time_rate, 1) AS on_time_pct,
+               round(100 * on_time_upper_95, 1) AS upper_pct,
+               safety_score, tenure_years
+        FROM northstar.serving.dec_driver_coaching_queue
+        WHERE status = 'act'
+        ORDER BY on_time_upper_95"""),
+    "dec_assumptions": ("Assumptions", """
+        SELECT assumption_key, value, unit, basis
+        FROM northstar.serving.decision_assumptions
+        ORDER BY assumption_key"""),
     "weekly": ("Weekly on-time", """
         SELECT delivery_week,
                sum(delivered_count) AS delivered,
@@ -165,6 +223,46 @@ def page(name, title, layout):
     return {"name": name, "displayName": title, "pageType": "PAGE_TYPE_CANVAS", "layout": layout}
 
 
+decisions = page("decisions", "Decisions", [
+    place(text("t_decisions", "Decisions",
+               "What to change, who owns it, and what it is worth."), 0, 0, 12, 2),
+    # Board
+    place(text("t_board", "Board: are we on target?",
+               "Complete months only."), 0, 2, 12, 2),
+    place(counter("k_last_month", "dec_kpi", "last_month_pct", "On-time last month, %"), 0, 4, 3, 2),
+    place(counter("k_act_months", "dec_kpi", "act_months", "Months in act"), 3, 4, 3, 2),
+    place(counter("k_late_cost", "dec_kpi", "late_cost_k", "Late-load cost, USD k"), 6, 4, 3, 2),
+    place(counter("k_savings", "dec_savings_kpi", "saving_k", "Savings a year, USD k"), 9, 4, 3, 2),
+    place(chart("c_dec_trend", "line", "dec_trend", "report_month", [("on_time_pct", "On-time, %"), ("target_pct", "Target, %")],
+                "On-time against target by month", [LINE, AMBER], x_type="temporal", x_label="Month", y_label="%"), 0, 6, 7, 6),
+    place(chart("c_dec_savings", "bar", "dec_savings", "lever", [("saving_k", "USD k a year")],
+                "Where the savings are", [NAVY], x_label="Lever", sort_x="y-reversed"), 7, 6, 5, 6),
+    # Directors
+    place(text("t_directors", "Directors: what should change?",
+               "Carrier volume, fuel buying, winter quotes."), 0, 12, 12, 2),
+    place(table("tb_dec_carriers", "dec_carriers", [("carrier_name", "Carrier"), ("on_time_pct", "On-time, %"), ("status", "Status"),
+                                                   ("recommended_action", "Next step"), ("saving_usd", "Saving, USD")],
+                "Carriers. Owner: VP Operations"), 0, 14, 12, 5),
+    place(table("tb_dec_fuel", "dec_fuel", [("state", "State"), ("premium_usd", "Premium, USD/gal"), ("status", "Status"),
+                                           ("recommended_action", "Next step"), ("saving_usd", "Saving, USD")],
+                "Fuel buying. Owner: fleet director"), 0, 19, 12, 6),
+    place(table("tb_dec_lanes", "dec_lanes", [("lane", "Lane"), ("winter_deliveries", "Winter loads"), ("winter_pct", "Winter on-time, %"),
+                                             ("other_pct", "Rest of year, %"), ("buffer_days", "Extra days to quote"),
+                                             ("late_loads_avoided", "Late loads covered"), ("saving_usd", "Saving, USD")],
+                "Lanes to quote longer in winter. Owner: sales and operations"), 0, 25, 12, 9),
+    # Managers
+    place(text("t_managers", "Terminal managers: who to coach?",
+               "Below the fleet by more than chance."), 0, 34, 12, 2),
+    place(table("tb_dec_drivers", "dec_drivers", [("driver_name", "Driver"), ("home_terminal", "Terminal"),
+                                                 ("dated_deliveries", "Deliveries"), ("on_time_pct", "On-time, %"),
+                                                 ("upper_pct", "Best case, %"), ("safety_score", "Safety score"),
+                                                 ("tenure_years", "Years")],
+                "Coaching queue: ride-along and route review"), 0, 36, 12, 10),
+    place(table("tb_dec_assumptions", "dec_assumptions", [("assumption_key", "Assumption"), ("value", "Value"), ("unit", "Unit"),
+                                                         ("basis", "What it stands for")],
+                "Assumptions behind the numbers (dbt seed decision_assumptions)"), 0, 46, 12, 7),
+])
+
 on_time = page("on_time", "Weekly on-time", [
     place(text("t_on_time", "Weekly on-time performance",
                "Delivered shipments by planned delivery week. Every number reads northstar.serving."), 0, 0, 12, 2),
@@ -173,7 +271,7 @@ on_time = page("on_time", "Weekly on-time", [
     place(counter("k_late", "kpi", "late", "Late deliveries"), 6, 2, 3, 2),
     place(counter("k_undated", "kpi", "undated", "Delivered without a date"), 9, 2, 3, 2),
     place(chart("c_trend", "line", "weekly", "delivery_week", [("on_time_pct", "On-time, %")],
-                "On-time rate by week", [NAVY], x_type="temporal", x_label="Planned delivery week"), 0, 4, 12, 6),
+                "On-time rate by week", [LINE], x_type="temporal", x_label="Planned delivery week"), 0, 4, 12, 6),
     place(chart("c_carrier", "bar", "carrier", "carrier_name", [("on_time_pct", "On-time, %")],
                 "On-time rate by carrier", [NAVY], x_label="Carrier", sort_x="y-reversed"), 0, 10, 6, 6),
     place(chart("c_carrier_late", "bar", "carrier", "carrier_name", [("late", "Late deliveries")],
@@ -210,7 +308,7 @@ fuel = page("fuel", "Fuel cost per mile", [
     place(counter("k_mpg", "fuel_kpi", "loaded_mpg", "Loaded miles per gallon"), 4, 2, 4, 2),
     place(counter("k_spend", "fuel_kpi", "fuel_spend_musd", "Fuel spend, USD millions"), 8, 2, 4, 2),
     place(chart("c_fuel_month", "line", "fuel_month", "fuel_month", [("cost_per_mile", "USD per loaded mile")],
-                "Fuel cost per loaded mile by month", [NAVY], x_type="temporal", x_label="Month"), 0, 4, 7, 6),
+                "Fuel cost per loaded mile by month", [LINE], x_type="temporal", x_label="Month"), 0, 4, 7, 6),
     place(chart("c_fuel_type", "bar", "fuel_type", "vehicle_type", [("cost_per_mile", "USD per loaded mile")],
                 "By vehicle type", [SLATE], x_label="Vehicle type", sort_x="y-reversed"), 7, 4, 5, 6),
     place(table("tb_fuel", "fuel_vehicle", [("vehicle_id", "Vehicle"), ("vehicle_type", "Type"),
@@ -238,7 +336,7 @@ health = page("health", "Data health", [
 
 dashboard = {
     "datasets": [dataset(n) for n in DATASETS],
-    "pages": [on_time, lanes, fuel, health],
+    "pages": [decisions, on_time, lanes, fuel, health],
     "uiSettings": {"theme": {
         "widgetHeaderAlignment": "CENTER",
         "canvasBackgroundColor": {"light": "#F6F7F9", "dark": "#11171C"},

@@ -53,6 +53,33 @@ CHECKS = {
         "delivered_count": "sum(delivered_count)",
         "sum_p90_delay_days": "sum(p90_delay_days)",
     },
+    "dec_leadership_scorecard": {
+        "row_count": "count(*)",
+        "late_count": "sum(late_count)",
+        "act_months": "count_if(status = 'act')",
+        "est_late_cost_usd": "sum(est_late_cost_usd)",
+    },
+    "dec_carrier_mix": {
+        "row_count": "count(*)",
+        "shift_loads": "sum(shift_loads)",
+        "est_saving_usd": "sum(est_saving_usd)",
+    },
+    "dec_driver_coaching_queue": {
+        "row_count": "count(*)",
+        "act_drivers": "count_if(status = 'act')",
+        "late_deliveries": "sum(late_deliveries)",
+    },
+    "dec_winter_lane_buffer": {
+        "row_count": "count(*)",
+        "act_lanes": "count_if(status = 'act')",
+        "buffer_days": "sum(buffer_days)",
+        "est_saving_usd": "sum(est_saving_usd)",
+    },
+    "dec_fuel_policy": {
+        "row_count": "count(*)",
+        "shiftable_gallons": "sum(shiftable_gallons)",
+        "est_saving_usd": "sum(est_saving_usd)",
+    },
 }
 
 # COMMAND ----------

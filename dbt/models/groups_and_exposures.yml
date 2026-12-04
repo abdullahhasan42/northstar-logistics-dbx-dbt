@@ -17,11 +17,18 @@ exposures:
     maturity: medium
     url: "{{ var('dashboard_url') }}"
     description: >
-      AI/BI dashboard the operations team reads every Monday: on-time rate by
-      week, lane and carrier, the driver table, and fuel cost per mile. It
-      reads the northstar.serving views, which point at either this project's
-      marts or the native gold tables.
+      AI/BI dashboard the operations team reads every Monday. The Decisions page
+      comes first: the monthly scorecard, carrier, lane and fuel calls, and the
+      driver coaching queue. The other pages show on-time rate by week, lane and
+      carrier, the driver table, and fuel cost per mile. It reads the
+      northstar.serving views, which point at either this project's marts or
+      the native gold tables.
     depends_on:
+      - ref('dec_leadership_scorecard')
+      - ref('dec_carrier_mix')
+      - ref('dec_driver_coaching_queue')
+      - ref('dec_winter_lane_buffer')
+      - ref('dec_fuel_policy')
       - ref('rpt_on_time_performance')
       - ref('rpt_driver_scorecard')
       - ref('rpt_fuel_cost_per_mile')

@@ -20,3 +20,20 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['asset', 'partner']
+
+  - name: decision_assumptions
+    description: >
+      Targets, thresholds and unit costs the decision marts use. None of them come
+      from the source systems; each row says what it stands for. Changing one is a
+      pull request, and both tracks read the same file.
+    config:
+      column_types:
+        assumption_key: string
+        value: double
+        unit: string
+        basis: string
+    columns:
+      - name: assumption_key
+        data_tests: [not_null, unique]
+      - name: value
+        data_tests: [not_null]

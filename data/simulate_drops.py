@@ -1,6 +1,7 @@
 """Drop simulator: plays the sources' daily file drops into the landing volume.
 
-    python data/simulate_drops.py --history   upload the initial history extract (and the carriers reference)
+    python data/simulate_drops.py --history   upload the initial history extract and the reference CSVs
+    python data/simulate_drops.py --reference upload only the reference CSVs (carriers, decision assumptions)
     python data/simulate_drops.py --next      upload the next daily batch not yet in the volume
     python data/simulate_drops.py --all       upload every remaining batch, oldest first
     python data/simulate_drops.py --status    show which batches have landed
@@ -61,7 +62,7 @@ def drop_folder(folder: Path, root: str, tag: str):
 def main():
     ap = argparse.ArgumentParser(description="Northstar drop simulator")
     g = ap.add_mutually_exclusive_group(required=True)
-    for flag in ("--history", "--next", "--all", "--status", "--reset"):
+    for flag in ("--history", "--reference", "--next", "--all", "--status", "--reset"):
         g.add_argument(flag, action="store_true")
     ap.add_argument("--catalog", default="northstar")
     a = ap.parse_args()
@@ -71,9 +72,12 @@ def main():
     if a.history:
         print("history extract:")
         drop_folder(DATA / "raw", root, "history")
+    if a.history or a.reference:
+        # The native track reads the same CSVs dbt seeds, so both tracks share one copy.
         cli("fs", "mkdir", f"dbfs:{root}/reference")
-        cli("fs", "cp", str(REPO / "dbt" / "seeds" / "carriers.csv"), f"dbfs:{root}/reference/carriers.csv", "--overwrite")
-        print("  reference/carriers.csv")
+        for seed in ("carriers.csv", "decision_assumptions.csv"):
+            cli("fs", "cp", str(REPO / "dbt" / "seeds" / seed), f"dbfs:{root}/reference/{seed}", "--overwrite")
+            print(f"  reference/{seed}")
         return
 
     done = landed_batches(root)
