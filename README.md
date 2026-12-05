@@ -33,7 +33,7 @@ CREATE CATALOG IF NOT EXISTS northstar;
 Then set your credentials and deploy:
 
 ```bash
-git clone https://github.com/SentientShawarma/northstar-logistics.git && cd northstar-logistics
+git clone https://github.com/abdullahhasan42/northstar-logistics-dbx-dbt.git && cd northstar-logistics-dbx-dbt
 export DATABRICKS_HOST=<workspace url> DATABRICKS_TOKEN=<token> DATABRICKS_HTTP_PATH=<warehouse http path>
 
 cd databricks

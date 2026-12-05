@@ -41,6 +41,7 @@ h3{font-size:18px;line-height:1.35;font-weight:500;margin:0 0 8px}
 .who h3{font-size:15px;color:var(--muted);font-weight:500;margin-bottom:6px}
 .who p{margin:0;font-size:16px}
 .qs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:28px auto 0}
+.qs>.q:last-child:nth-child(odd),.trust>:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 8px)}
 .q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 22px}
 .q h3{margin-bottom:10px}
 .q p{margin:0;color:var(--sec);font-size:15.5px}
@@ -68,6 +69,7 @@ footer p{margin:4px 0}
  h1{font-size:32px} h2{font-size:23px} .lede{font-size:17px}
  section{padding:52px 0 4px} .hero{padding:40px 0 16px}
  .stats,.who,.qs,.trust{grid-template-columns:1fr}
+ .qs>.q:last-child:nth-child(odd),.trust>:last-child:nth-child(odd){width:auto}
  .chart{padding:20px 12px 16px}
  .plot svg{min-width:880px}
  .hint{display:block}
@@ -84,7 +86,7 @@ footer p{margin:4px 0}
 <svg class="sig" viewBox="0 0 120 12" width="120" height="12" aria-hidden="true"><line x1="4" y1="6" x2="116" y2="6" stroke="#C98A16" stroke-width="2.4" stroke-dasharray="0.1 7" stroke-linecap="round"/><circle cx="4" cy="6" r="3.6" fill="#C98A16"/><circle cx="116" cy="6" r="3.6" fill="#C98A16"/></svg>
 <p class="lede">Weekly on-time delivery for a regional freight carrier, defined carefully enough that the ops review can tell a late truck from a missing signature before it decides who to call.</p>
 <div class="frame"><img src="img/showcase.gif" alt="Northstar dashboard pages, then Genie working through an open question about on-time delivery" width="1280" height="633"></div>
-<div class="stats"><div class="stat key"><b>86.3%</b><span>on-time over the last year, measured on dated deliveries</span></div><div class="stat"><b>2.5 pts</b><span>how far the old definition understated it</span></div><div class="stat"><b>22 of 22</b><span>parity checks between the two builds, on every run</span></div></div>
+<div class="stats"><div class="stat key"><b>86.3%</b><span>on-time over the last year, measured on dated deliveries</span></div><div class="stat"><b>2.5 pts</b><span>how far the old definition understated it</span></div><div class="stat"><b>39 of 39</b><span>parity checks between the two builds, on every run</span></div></div>
 </section>
 <section id="decision">
 <h2>The Monday call it feeds</h2>
@@ -94,7 +96,7 @@ footer p{margin:4px 0}
 <section id="questions">
 <h2>What it is built to answer</h2>
 <div class="prose"><p>These are the questions the review argues about. Each one has a dashboard page or a tested Genie answer behind it.</p></div>
-<div class="qs"><div class="q"><h3>Is the network getting better or worse?</h3><p>The headline rate drives carrier conversations, so its definition has to survive a carrier&#x27;s challenge. Version 2 measures dated deliveries and reports undated ones separately.</p></div><div class="q"><h3>Which carriers are late, and which only look late?</h3><p>A low rate with few undated deliveries is an operations problem. Many undated deliveries is a process problem. They call for different conversations.</p></div><div class="q"><h3>Which lanes should carry a longer promise date?</h3><p>On-time rate and delay percentiles by lane show where the quote is optimistic, so sales can set expectations before a customer complains.</p></div><div class="q"><h3>What does a loaded mile cost by equipment?</h3><p>Fuel cost per loaded mile by vehicle type feeds pricing and fleet mix, and it moves with diesel prices months before the quarterly accounts show it.</p></div></div>
+<div class="qs"><div class="q"><h3>Is the network getting better or worse?</h3><p>The headline rate drives carrier conversations, so its definition has to survive a carrier&#x27;s challenge. Version 2 measures dated deliveries and reports undated ones separately.</p></div><div class="q"><h3>Which carriers are late, and which only look late?</h3><p>A low rate with few undated deliveries is an operations problem. Many undated deliveries is a process problem. They call for different conversations.</p></div><div class="q"><h3>Which lanes should carry a longer promise date?</h3><p>On-time rate and delay percentiles by lane show where the quote is optimistic, so sales can set expectations before a customer complains.</p></div><div class="q"><h3>What does a loaded mile cost by equipment?</h3><p>Fuel cost per loaded mile by vehicle type feeds pricing and fleet mix, and it moves with diesel prices months before the quarterly accounts show it.</p></div><div class="q"><h3>What should change, who owns it, and what is it worth?</h3><p>The first dashboard page turns the same marts into calls: partner volume for the VP of operations, a fuel-card rule for the fleet director, longer winter quotes for sales, and a coaching queue for terminal managers. Each row carries a status, a next step and a saving priced from one seed of assumptions.</p></div></div>
 </section>
 <section id="data">
 <h2>What a year of deliveries says</h2>
@@ -104,11 +106,11 @@ footer p{margin:4px 0}
 <section id="trust">
 <h2>Why the rate holds up when a carrier disputes it</h2>
 <div class="prose"><p>A number that goes into a carrier review will be challenged, so every step that produces it can be checked.</p></div>
-<div class="trust"><div><h3>Two independent builds</h3><p>dbt Core and a Lakeflow pipeline build the same six marts from the same bronze tables. A parity check compares 22 row counts and key sums after each run, and the serving views move only when all 22 agree.</p></div><div><h3>A versioned definition</h3><p>On-time v1 and v2 are both published, with a deprecation date of 31 March 2027 on v1, so a report built on the old number keeps working while its owner moves it.</p></div><div><h3>Rejected rows keep their reason</h3><p>Rows that break a rule go to quarantine with the rule they broke. Pipeline expectations and dbt tests apply the same rules, so both builds reject the same rows.</p></div><div><h3>Recovery is rehearsed</h3><p>The nightly job runs a RESTORE drill on a deep clone. In the last run it deleted 16,262 rows and put all 17,150 back.</p></div></div>
+<div class="trust"><div><h3>Two independent builds</h3><p>dbt Core and a Lakeflow pipeline build the same eleven marts from the same bronze tables. A parity check compares 39 row counts and key sums after each run, and the serving views move only when all 39 agree.</p></div><div><h3>A versioned definition</h3><p>On-time v1 and v2 are both published, with a deprecation date of 31 March 2027 on v1, so a report built on the old number keeps working while its owner moves it.</p></div><div><h3>Rejected rows keep their reason</h3><p>Rows that break a rule go to quarantine with the rule they broke. Pipeline expectations and dbt tests apply the same rules, so both builds reject the same rows.</p></div><div><h3>Recovery is rehearsed</h3><p>The nightly job runs a RESTORE drill on a deep clone. In the last run it deleted 16,262 rows and put all 17,150 back.</p></div></div>
 </section>
 <section id="genie">
 <h2>Asking it something harder</h2>
-<div class="prose"><p>The Genie space answers plain-English questions from the serving views. Its benchmark set checks eight questions with exact answers. This one is open, the kind of thing an ops lead asks the night before the review.</p></div>
+<div class="prose"><p>The Genie space answers plain-English questions from the serving views. Its benchmark set checks eleven questions with exact answers. This one is open, the kind of thing an ops lead asks the night before the review.</p></div>
 <blockquote>Over the last 12 weeks, how has our on-time rate moved, which lanes and carriers explain most of the misses, and how much of the gap is deliveries with no proof-of-delivery date rather than late trucks? Chart the weekly trend and the biggest contributors.</blockquote>
 <div class="prose"><p>Genie ran four queries and drew three charts. Of 490 misses in those twelve weeks it counted 392 late trucks and 98 undated deliveries, put 40 of the undated ones on Northstar Linehaul, and warned that the latest week was still open. Each figure matches the serving views.</p></div>
 <div class="frame"><img src="img/genie.webp" alt="Genie&#x27;s answer with a weekly misses chart and late against undated misses by carrier and by lane" loading="lazy"></div>
@@ -117,9 +119,9 @@ footer p{margin:4px 0}
 <h2>How it is built</h2>
 <div class="prose"><p>Four feeds land in a Unity Catalog volume. Auto Loader loads them into bronze as strings, and rescue mode catches columns a partner adds without notice. dbt Core and a Lakeflow pipeline then build the same marts, a parity gate compares them, and a switch points the serving views at one of the two. The jobs, the pipeline, the dashboard and the Genie space all deploy from one Databricks Asset Bundle.</p></div>
 <div class="frame"><img src="img/architecture.webp" alt="Northstar architecture: feeds to bronze, a dbt Core track and a Lakeflow track, a parity gate, the serving switch, the dashboard and Genie" loading="lazy"></div>
-<div class="links"><a class="primary" href="https://github.com/abdullahhasan42/northstar-logistics">The repository</a><a href="dbt-docs/">dbt docs</a><a href="https://github.com/abdullahhasan42/northstar-logistics#run-it-yourself">Run it yourself</a></div>
+<div class="links"><a class="primary" href="https://github.com/abdullahhasan42/northstar-logistics-dbx-dbt">The repository</a><a href="dbt-docs/">dbt docs</a><a href="https://github.com/abdullahhasan42/northstar-logistics-dbx-dbt#run-it-yourself">Run it yourself</a></div>
 </section>
 </main>
-<footer><p>Northstar is a fictional carrier. The data is synthetic, generated with the date, unit and key problems that real freight feeds have.</p><p>Built by SentientShawarma Figures pulled from the production deployment on 3 December 2026.</p></footer>
+<footer><p>Northstar is a fictional carrier. The data is synthetic, generated with the date, unit and key problems that real freight feeds have.</p><p>Built by SentientShawarma. Figures pulled from the production deployment on 4 December 2026.</p></footer>
 </body>
 </html>
