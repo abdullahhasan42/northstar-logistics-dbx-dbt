@@ -1,0 +1,141 @@
+version: 2
+
+models:
+  - name: rpt_on_time_performance
+    description: '{{ doc("on_time_v2") }}'
+    latest_version: 2
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: delivery_week
+        description: Monday of the planned delivery week.
+        data_type: date
+        constraints: [{type: not_null}]
+      - name: origin_state
+        data_type: string
+        constraints: [{type: not_null}]
+      - name: carrier_code
+        data_type: string
+        constraints: [{type: not_null}]
+      - name: carrier_name
+        data_type: string
+      - name: delivered_count
+        description: Shipments with status Delivered, dated or not.
+        data_type: bigint
+      - name: dated_delivery_count
+        description: Deliveries with a proof-of-delivery date. The on-time denominator.
+        data_type: bigint
+      - name: on_time_count
+        data_type: bigint
+      - name: late_count
+        data_type: bigint
+      - name: undated_delivery_count
+        description: '{{ doc("col_delivery_date_missing") }}'
+        data_type: bigint
+      - name: on_time_rate
+        description: on_time_count / dated_delivery_count.
+        data_type: double
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 1}
+      - name: avg_delay_days
+        data_type: double
+      - name: total_revenue_usd
+        data_type: decimal(18,2)
+      - name: total_margin_usd
+        data_type: decimal(18,2)
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [delivery_week, origin_state, carrier_code]
+    versions:
+      - v: 1
+        deprecation_date: 2027-03-31
+        description: Counts undated deliveries in the on-time denominator. Retire by the deprecation date.
+        columns:
+          - include: all
+            exclude: [delivered_count, dated_delivery_count, undated_delivery_count]
+          - name: shipment_count
+            description: Every Delivered row, including undated ones.
+            data_type: bigint
+      - v: 2
+        config:
+          alias: rpt_on_time_performance
+
+  - name: rpt_driver_scorecard
+    description: One row per driver. Delivery performance for the weekly ops review.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: driver_id
+        data_type: string
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: driver_name
+        data_type: string
+      - name: delivered_shipments
+        data_type: bigint
+      - name: dated_deliveries
+        data_type: bigint
+      - name: on_time_deliveries
+        data_type: bigint
+      - name: on_time_rate
+        data_type: double
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 1}
+      - name: avg_delay_days
+        data_type: double
+      - name: revenue_usd
+        data_type: decimal(18,2)
+      - name: first_delivery_date
+        data_type: date
+      - name: last_delivery_date
+        data_type: date
+
+  - name: rpt_fuel_cost_per_mile
+    description: >
+      One row per vehicle and month. Fuel cost per loaded mile, from the fuel card feed
+      and TMS planned miles. A month with fuel and no shipments (or the
+      reverse) still gets a row so the gap is visible.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: vehicle_id
+        data_type: string
+        constraints: [{type: not_null}]
+      - name: vehicle_type
+        data_type: string
+      - name: fuel_month
+        data_type: date
+        constraints: [{type: not_null}]
+      - name: shipments
+        data_type: bigint
+      - name: loaded_miles
+        data_type: bigint
+      - name: gallons
+        data_type: double
+      - name: fuel_cost_usd
+        data_type: decimal(18,2)
+      - name: derived_cost_txns
+        description: Fuel rows whose total was rebuilt from gallons times price.
+        data_type: bigint
+      - name: fuel_cost_per_mile
+        data_type: double
+      - name: loaded_mpg
+        data_type: double
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [vehicle_id, fuel_month]
+
+  - name: rpt_lane_delay_percentiles
+    description: One row per state-to-state lane. Median and 90th percentile delivery delay (Python model).
+    columns:
+      - name: lane
+        data_tests: [not_null, unique]
+      - name: p90_delay_days
+        description: Ninety percent of dated deliveries on this lane arrive within this many days of plan.

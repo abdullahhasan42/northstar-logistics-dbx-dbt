@@ -1,0 +1,39 @@
+version: 2
+
+seeds:
+  - name: carriers
+    description: >
+      Linehaul carriers Northstar books freight with, including its own asset
+      fleet (NSL). Small, hand-maintained, and changed by pull request, which
+      is what seeds are for.
+    config:
+      column_types:
+        carrier_code: string
+        carrier_name: string
+        carrier_type: string
+    columns:
+      - name: carrier_code
+        data_tests: [not_null, unique]
+      - name: carrier_type
+        description: asset for Northstar's own trucks, partner for brokered capacity.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['asset', 'partner']
+
+  - name: decision_assumptions
+    description: >
+      Targets, thresholds and unit costs the decision marts use. None of them come
+      from the source systems; each row says what it stands for. Changing one is a
+      pull request, and both tracks read the same file.
+    config:
+      column_types:
+        assumption_key: string
+        value: double
+        unit: string
+        basis: string
+    columns:
+      - name: assumption_key
+        data_tests: [not_null, unique]
+      - name: value
+        data_tests: [not_null]

@@ -1,0 +1,30 @@
+selectors:
+  - name: nightly
+    description: Everything, the way the scheduled job builds it.
+    definition:
+      method: path
+      value: models
+      children: true
+
+  - name: ingestion_sensitive
+    description: >
+      Models that read bronze directly, plus everything downstream of them.
+      Run this after a source feed changes shape.
+    definition:
+      method: tag
+      value: staging
+      children: true
+
+  - name: reporting
+    description: The report tables the dashboard and Genie space read, with their parents.
+    definition:
+      method: tag
+      value: reporting
+      parents: true
+
+  - name: ci_slim
+    description: Modified nodes and their children. Use with --defer --state pointing at the prod manifest.
+    definition:
+      method: state
+      value: modified
+      children: true

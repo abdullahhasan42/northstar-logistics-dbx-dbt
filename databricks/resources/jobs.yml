@@ -1,0 +1,232 @@
+resources:
+  jobs:
+    # ------------------------------------------------------------------ main
+    # One run per landed batch: ingest, prove exactly-once, build both tracks in
+    # parallel, compare them, and only then repoint the serving views.
+    northstar_main:
+      name: northstar_main
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      parameters:
+        - name: model_source
+          default: ${var.model_source}
+
+      # Fires when the shipments file of a new batch lands (the drop simulator
+      # uploads shipments last). Deployed paused; unpause to let drops drive the job.
+      trigger:
+        pause_status: PAUSED
+        file_arrival:
+          url: /Volumes/${var.catalog}/landing/raw_files/shipments/
+          min_time_between_triggers_seconds: 60
+          wait_after_last_change_seconds: 60
+
+      environments:
+        - environment_key: dbt_env
+          spec:
+            environment_version: "3"
+            dependencies:
+              - dbt-databricks==1.13.1
+
+      tasks:
+        - task_key: setup
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ops/setup.sql
+
+        - task_key: ingest_autoloader
+          depends_on: [{task_key: setup}]
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          retry_on_timeout: true
+          notebook_task:
+            notebook_path: ../src/ingest/autoloader_bronze.py
+            base_parameters:
+              catalog: ${var.catalog}
+
+        - task_key: ingest_facilities
+          depends_on: [{task_key: setup}]
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ingest/copy_into_facilities.sql
+
+        # Gate: nothing gets transformed until every feed is proven to have
+        # landed exactly once. Three checks at a time keeps the account under
+        # its five concurrent tasks.
+        - task_key: row_count_checks
+          depends_on: [{task_key: ingest_autoloader}, {task_key: ingest_facilities}]
+          for_each_task:
+            inputs: '["shipments", "tracking_events", "customers", "drivers", "vehicles", "fuel_transactions", "facilities"]'
+            concurrency: 3
+            task:
+              task_key: row_count_check
+              notebook_task:
+                notebook_path: ../src/ingest/check_entity.py
+                base_parameters:
+                  catalog: ${var.catalog}
+                  entity: "{{input}}"
+                  run_id: "{{job.run_id}}"
+
+        - task_key: native_pipeline
+          depends_on: [{task_key: row_count_checks}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.northstar_native.id}
+            full_refresh: false
+
+        - task_key: dbt_build
+          depends_on: [{task_key: row_count_checks}]
+          environment_key: dbt_env
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}/dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: dbt
+            # Freshness runs after the build so a stale feed never blocks it. A warn
+            # still exits 0; only a breach of error_after fails the task.
+            commands:
+              - dbt deps
+              - dbt build
+              - dbt source freshness
+
+        - task_key: parity
+          depends_on: [{task_key: native_pipeline}, {task_key: dbt_build}]
+          notebook_task:
+            notebook_path: ../src/ops/parity.py
+            base_parameters:
+              catalog: ${var.catalog}
+              run_id: "{{job.run_id}}"
+
+        - task_key: parity_passed
+          depends_on: [{task_key: parity}]
+          condition_task:
+            op: EQUAL_TO
+            left: "{{tasks.parity.values.failed_checks}}"
+            right: "0"
+
+        - task_key: serving_switch
+          depends_on: [{task_key: parity_passed, outcome: "true"}]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ops/serving_switch.sql
+            parameters:
+              model_source: "{{job.parameters.model_source}}"
+
+        # Refresh the AI/BI dashboard once the serving views point at fresh data.
+        - task_key: dashboard_refresh
+          depends_on: [{task_key: serving_switch}]
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.northstar_ops.id}
+            warehouse_id: ${var.warehouse_id}
+
+    # ------------------------------------------------------------------ nightly
+    # Same pipeline on a clock, for days when no drop arrives: it reruns the main
+    # job, which ingests nothing new and rebuilds both tracks from bronze. Delta
+    # maintenance follows, once the tables have stopped changing for the night.
+    northstar_nightly:
+      name: northstar_nightly
+      schedule:
+        quartz_cron_expression: "0 30 4 * * ?"
+        timezone_id: America/Denver
+        pause_status: PAUSED
+      tasks:
+        - task_key: run_main
+          run_job_task:
+            job_id: ${resources.jobs.northstar_main.id}
+            job_parameters:
+              model_source: ${var.model_source}
+        - task_key: delta_maintenance
+          depends_on: [{task_key: run_main}]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ops/delta_maintenance.sql
+            parameters:
+              run_id: "{{job.run_id}}"
+
+    # ------------------------------------------------------------------ rebuild
+    # Start over from whatever is in the landing volume: bronze is dropped and
+    # re-ingested, the pipeline does a full refresh and dbt rebuilds incremental
+    # models from scratch. Use after `simulate_drops.py --reset` or a generator change.
+    northstar_rebuild:
+      name: northstar_rebuild
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: dbt_env
+          spec:
+            environment_version: "3"
+            dependencies:
+              - dbt-databricks==1.13.1
+      tasks:
+        - task_key: setup
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ops/setup.sql
+        - task_key: ingest_autoloader
+          depends_on: [{task_key: setup}]
+          notebook_task:
+            notebook_path: ../src/ingest/autoloader_bronze.py
+            base_parameters:
+              catalog: ${var.catalog}
+              full_refresh: "true"
+        - task_key: ingest_facilities
+          depends_on: [{task_key: ingest_autoloader}]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ingest/copy_into_facilities.sql
+        - task_key: native_pipeline
+          depends_on: [{task_key: ingest_facilities}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.northstar_native.id}
+            full_refresh: true
+        - task_key: dbt_build
+          depends_on: [{task_key: ingest_facilities}]
+          environment_key: dbt_env
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}/dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: dbt
+            commands:
+              - dbt deps
+              - dbt build --full-refresh
+        - task_key: parity
+          depends_on: [{task_key: native_pipeline}, {task_key: dbt_build}]
+          notebook_task:
+            notebook_path: ../src/ops/parity.py
+            base_parameters:
+              catalog: ${var.catalog}
+              run_id: "{{job.run_id}}"
+
+    # ------------------------------------------------------------------ serving switch
+    # Flipping tracks without a full run. Either run it with model_source set, or
+    # update ops.serving_config and let the table-update trigger rebuild the views.
+    northstar_serving_switch:
+      name: northstar_serving_switch
+      max_concurrent_runs: 1
+      parameters:
+        - name: model_source
+          default: keep
+      trigger:
+        pause_status: PAUSED
+        table_update:
+          table_names:
+            - ${var.catalog}.ops.serving_config
+          condition: ANY_UPDATED
+          min_time_between_triggers_seconds: 60
+      tasks:
+        - task_key: serving_switch
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ops/serving_switch.sql
+            parameters:
+              model_source: "{{job.parameters.model_source}}"

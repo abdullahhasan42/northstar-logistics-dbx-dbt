@@ -1,0 +1,454 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "417391166684a48b79f0acbf0b5de8ec",
+        "question": [
+          "What would a fuel-card rule save?"
+        ]
+      },
+      {
+        "id": "514f72280417c587929f3ab08f9f75ab",
+        "question": [
+          "How has the weekly on-time rate moved over the last 12 weeks?"
+        ]
+      },
+      {
+        "id": "6883bdf347668ade140b2ac2f943998f",
+        "question": [
+          "Which drivers are below 80% on time?"
+        ]
+      },
+      {
+        "id": "a192dc4ae91c8712a50ec473acff7b08",
+        "question": [
+          "What does fuel cost per loaded mile look like by month?"
+        ]
+      },
+      {
+        "id": "ae433397fdf969d35f26e68189fcff06",
+        "question": [
+          "How many late corrections arrived in each daily file?"
+        ]
+      },
+      {
+        "id": "ba42ab1f8401f591b9a64627ad81e989",
+        "question": [
+          "What is the on-time rate by carrier?"
+        ]
+      },
+      {
+        "id": "c7b1e726572b0e58ac4bfdb966832921",
+        "question": [
+          "Which drivers should terminal managers coach first?"
+        ]
+      },
+      {
+        "id": "f58f54cbbd670c782a5dbf111d054c14",
+        "question": [
+          "Which lanes have the worst 90th percentile delay?"
+        ]
+      },
+      {
+        "id": "fb88eff606df5a05456270272ccadfb2",
+        "question": [
+          "Where should we move partner volume to cut late deliveries?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "northstar.serving.dec_carrier_mix",
+        "description": [
+          "One row per carrier. On-time against the network and the asset fleet, loads to move, late loads avoided, saving, next step and owner."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.dec_driver_coaching_queue",
+        "description": [
+          "One row per driver. On-time with its 95% Wilson upper bound against the fleet, safety score, tenure, status and next step."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.dec_fuel_policy",
+        "description": [
+          "One row per fuel purchase state. Average price against the cheapest state, gallons a fuel-card rule could move, saving."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.dec_leadership_scorecard",
+        "description": [
+          "One row per planned delivery month. On-time against target with a status, assumed cost of late loads, revenue, margin, fuel cost per loaded mile."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.dec_winter_lane_buffer",
+        "description": [
+          "One row per lane. December to February on-time against the rest of the year, extra transit days to quote, late loads covered, saving."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.decision_assumptions",
+        "description": [
+          "Targets, thresholds and unit costs the dec_ tables use, with what each one stands for."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.fct_shipments",
+        "description": [
+          "One row per shipment, current version. Quarantined rows are excluded."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.fct_tracking_events",
+        "description": [
+          "Tracking milestones per shipment, timestamps in UTC."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.health_freshness",
+        "description": [
+          "Last bronze load per feed."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.health_late_corrections",
+        "description": [
+          "Shipment rows per landed file, split into new shipments, status moves, late corrections and same-file re-sends."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.health_parity",
+        "description": [
+          "Latest parity check between the dbt and native tracks."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.health_quarantine",
+        "description": [
+          "Rows kept out of the marts and the first rule each one broke."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.rpt_driver_scorecard",
+        "description": [
+          "Delivery performance per driver."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.rpt_fuel_cost_per_mile",
+        "description": [
+          "Fuel spend, gallons and loaded miles per vehicle and month."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.rpt_lane_delay_percentiles",
+        "description": [
+          "Median and 90th percentile delivery delay per state-to-state lane."
+        ]
+      },
+      {
+        "identifier": "northstar.serving.rpt_on_time_performance",
+        "description": [
+          "Weekly on-time counts by origin state and carrier, delivered shipments only (definition v2)."
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "cbde2df6a7c89370edc449dc5705d30c",
+        "content": [
+          "Northstar is a regional freight carrier in the Northwest and Mountain West. Use these definitions.\n",
+          "\n",
+          "On-time rate (definition v2): on-time deliveries divided by delivered shipments that have a proof-of-delivery date. In rpt_on_time_performance that is sum(on_time_count) / sum(dated_delivery_count). Never divide by delivered_count: undated deliveries are reported separately as undated_delivery_count and are neither on time nor late. In fct_shipments use count_if(is_on_time) / count_if(status = 'Delivered' AND NOT delivery_date_missing). Show rates as percentages with one decimal.\n",
+          "\n",
+          "Late: delivered after the planned delivery date. delivery_delay_days is actual minus planned, in days; negative means early.\n",
+          "\n",
+          "Lane: the origin state and destination state of a shipment, written like WA-MT (column lane). Lane questions use rpt_lane_delay_percentiles unless they need shipment detail.\n",
+          "\n",
+          "Late correction: a shipment the TMS re-sends in a later file after it was already Delivered, usually a proof-of-delivery date that finally arrived or a rebill. health_late_corrections counts them per landed file in late_corrections. A status move is a re-send of a shipment that was still open.\n",
+          "\n",
+          "Quarantine: a row that broke a structural rule (missing key, unparseable date or weight, weight outside 1 to 50,000 lbs, unknown status). Quarantined rows are kept in health_quarantine and never reach the marts.\n",
+          "\n",
+          "Weeks start on Monday and are based on the planned delivery date. Money is in US dollars. Fuel cost per mile is per loaded mile: sum(fuel_cost_usd) / sum(loaded_miles).\n",
+          "\n",
+          "Decisions: questions about what to do, what to change, who to coach or what something would save use the dec_ tables. Each row has a status: act (change something now), watch (check again later), on track, benchmark (the row others are measured against) or too few (not enough loads to judge). Quote recommended_action and owner_role as they are. Savings in est_saving_usd cover the twelve months in the data and rest on the values in decision_assumptions, such as 150 USD per late load. Say so when you give a saving. The first and last months in dec_leadership_scorecard are partial; leave them out of \"last month\" answers.\n",
+          "\n",
+          "Margin is not a lever in this data: shipment cost is drawn as a random share of revenue, so margin by carrier, lane or customer differs by noise only. If asked where margin can be improved, say that."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "41ed4c72eb8b20933790c60d19775587",
+        "question": [
+          "What is the on-time rate by carrier?"
+        ],
+        "sql": [
+          "SELECT carrier_name,\n",
+          "       round(100 * sum(on_time_count) / sum(dated_delivery_count), 1) AS on_time_pct,\n",
+          "       sum(delivered_count) AS delivered\n",
+          "FROM northstar.serving.rpt_on_time_performance\n",
+          "GROUP BY carrier_name\n",
+          "ORDER BY on_time_pct DESC"
+        ]
+      },
+      {
+        "id": "60482e50dbb5337a64dbffddfbc0b712",
+        "question": [
+          "Where should we move partner volume to cut late deliveries?"
+        ],
+        "sql": [
+          "SELECT carrier_name, round(100 * on_time_rate, 1) AS on_time_pct,\n",
+          "       round(100 * asset_on_time_rate, 1) AS asset_on_time_pct,\n",
+          "       shift_loads, late_loads_avoided, est_saving_usd, recommended_action\n",
+          "FROM northstar.serving.dec_carrier_mix\n",
+          "WHERE status = 'act'\n",
+          "ORDER BY est_saving_usd DESC"
+        ]
+      },
+      {
+        "id": "a852820d86d91d8e008d3010630df8f5",
+        "question": [
+          "What would a fuel-card rule save?"
+        ],
+        "sql": [
+          "SELECT state, premium_per_gallon, shiftable_gallons, est_saving_usd, recommended_action\n",
+          "FROM northstar.serving.dec_fuel_policy\n",
+          "WHERE status = 'act'\n",
+          "ORDER BY est_saving_usd DESC"
+        ]
+      },
+      {
+        "id": "b77aea1cce8b2f137dea2bb00aca39ea",
+        "question": [
+          "Which drivers should terminal managers coach first?"
+        ],
+        "sql": [
+          "SELECT driver_name, home_terminal, dated_deliveries,\n",
+          "       round(100 * on_time_rate, 1) AS on_time_pct,\n",
+          "       round(100 * on_time_upper_95, 1) AS best_case_pct,\n",
+          "       round(100 * fleet_on_time_rate, 1) AS fleet_pct, safety_score\n",
+          "FROM northstar.serving.dec_driver_coaching_queue\n",
+          "WHERE status = 'act'\n",
+          "ORDER BY on_time_upper_95"
+        ]
+      },
+      {
+        "id": "d66231d7fb3a58efb899ec9e5f82ce06",
+        "question": [
+          "How many late corrections arrived in each daily file?"
+        ],
+        "sql": [
+          "SELECT batch, landed_at, late_corrections, status_moves, new_shipments\n",
+          "FROM northstar.serving.health_late_corrections\n",
+          "WHERE batch <> 'history'\n",
+          "ORDER BY batch"
+        ]
+      },
+      {
+        "id": "f77345cb7e7015836656fda0f4483743",
+        "question": [
+          "Which lanes have the worst 90th percentile delay?"
+        ],
+        "sql": [
+          "SELECT lane, delivered_count, p50_delay_days, p90_delay_days\n",
+          "FROM northstar.serving.rpt_lane_delay_percentiles\n",
+          "ORDER BY p90_delay_days DESC, avg_delay_days DESC\n",
+          "LIMIT 10"
+        ]
+      }
+    ]
+  },
+  "benchmarks": {
+    "questions": [
+      {
+        "id": "0d4366577fd017f98230202cc189d2f8",
+        "question": [
+          "Which lane has the highest average delivery delay?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT lane\n",
+              "FROM northstar.serving.rpt_lane_delay_percentiles\n",
+              "ORDER BY avg_delay_days DESC\n",
+              "LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "0e371c7ab53024fa01a2861ab6ec4280",
+        "question": [
+          "Which carrier has the lowest on-time rate?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT carrier_name\n",
+              "FROM northstar.serving.rpt_on_time_performance\n",
+              "GROUP BY carrier_name\n",
+              "ORDER BY sum(on_time_count) / sum(dated_delivery_count) ASC\n",
+              "LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "11c7a4702d14b98b02b1f7aae40af007",
+        "question": [
+          "How many late corrections arrived in total across the daily files?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT sum(late_corrections) AS late_corrections\n",
+              "FROM northstar.serving.health_late_corrections\n",
+              "WHERE batch <> 'history'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "548c608dc5b47def648ef3e8463e0614",
+        "question": [
+          "How many delivered shipments have no delivery date?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT sum(undated_delivery_count) AS undated_deliveries\n",
+              "FROM northstar.serving.rpt_on_time_performance"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "9516218f1f8ed8259b24f65f1bc0f0b2",
+        "question": [
+          "How many rows are in quarantine?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT count(*) AS quarantined_rows\n",
+              "FROM northstar.serving.health_quarantine"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "a37612dbd3274212610f25016a5535c8",
+        "question": [
+          "How much would the fuel-card rule save in total?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT sum(est_saving_usd) AS saving_usd\n",
+              "FROM northstar.serving.dec_fuel_policy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c481d4ca3bb39a80192e8e8596182a08",
+        "question": [
+          "How many drivers are in the coaching queue?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT count(*) AS drivers\n",
+              "FROM northstar.serving.dec_driver_coaching_queue\n",
+              "WHERE status = 'act'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c77cfe19b943e88f794665ea0535ffb0",
+        "question": [
+          "Which lane needs the most extra transit days in winter?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT lane\n",
+              "FROM northstar.serving.dec_winter_lane_buffer\n",
+              "WHERE status = 'act'\n",
+              "ORDER BY buffer_days DESC, est_saving_usd DESC\n",
+              "LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cbc21456fc7827240746901def015a68",
+        "question": [
+          "Which vehicle type has the highest fuel cost per loaded mile?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT vehicle_type\n",
+              "FROM northstar.serving.rpt_fuel_cost_per_mile\n",
+              "WHERE loaded_miles > 0\n",
+              "GROUP BY vehicle_type\n",
+              "ORDER BY sum(fuel_cost_usd) / sum(loaded_miles) DESC\n",
+              "LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "d099f9fd41acbe01f397a03358374c0b",
+        "question": [
+          "What is the overall on-time rate?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT round(100 * sum(on_time_count) / sum(dated_delivery_count), 1) AS on_time_pct\n",
+              "FROM northstar.serving.rpt_on_time_performance"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "f408dd0145d3d12891e259c974205eb3",
+        "question": [
+          "Which driver with at least 150 deliveries has the lowest on-time rate?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT driver_name\n",
+              "FROM northstar.serving.rpt_driver_scorecard\n",
+              "WHERE delivered_shipments >= 150\n",
+              "ORDER BY on_time_rate ASC\n",
+              "LIMIT 1"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

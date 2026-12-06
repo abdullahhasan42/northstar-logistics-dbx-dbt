@@ -1,0 +1,234 @@
+version: 2
+
+# Decision marts. Each row says how a measure compares with its benchmark, a status
+# (act, watch, on track, plus benchmark or too few where they apply), what to do
+# about it and who owns it. Thresholds and costs come from the decision_assumptions
+# seed, so changing an assumption is a one-line pull request.
+
+models:
+  - name: dec_leadership_scorecard
+    description: >
+      One row per month. The board view: on-time against the target with a status, the assumed cost
+      of late loads, revenue, margin and fuel cost per loaded mile. First and last
+      months are partial.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: report_month
+        description: First day of the planned delivery month.
+        data_type: date
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: delivered_count
+        data_type: bigint
+      - name: dated_delivery_count
+        data_type: bigint
+      - name: on_time_count
+        data_type: bigint
+      - name: late_count
+        data_type: bigint
+      - name: on_time_rate
+        description: on_time_count / dated_delivery_count (definition v2).
+        data_type: double
+      - name: on_time_target
+        data_type: double
+      - name: status
+        description: on track at or above target, watch within the watch band, act below it.
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['on track', 'watch', 'act']
+      - name: est_late_cost_usd
+        description: late_count times the assumed cost of one late load.
+        data_type: decimal(18,2)
+      - name: revenue_usd
+        data_type: decimal(18,2)
+      - name: margin_usd
+        data_type: decimal(18,2)
+      - name: fuel_cost_usd
+        data_type: decimal(18,2)
+      - name: fuel_cost_per_mile
+        description: Fuel spend over loaded miles, vehicle-months with both only.
+        data_type: double
+
+  - name: dec_carrier_mix
+    description: >
+      One row per carrier, against the network and the asset fleet. A partner more than the watch
+      band below the network rate gets a share of its loads proposed for the asset
+      fleet, with the late loads that move would avoid.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: carrier_code
+        data_type: string
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: carrier_name
+        data_type: string
+      - name: carrier_type
+        data_type: string
+      - name: delivered_count
+        data_type: bigint
+      - name: dated_delivery_count
+        data_type: bigint
+      - name: on_time_count
+        data_type: bigint
+      - name: late_count
+        data_type: bigint
+      - name: on_time_rate
+        data_type: double
+      - name: network_on_time_rate
+        data_type: double
+      - name: asset_on_time_rate
+        data_type: double
+      - name: status
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['benchmark', 'act', 'watch', 'on track']
+      - name: shift_loads
+        description: Loads proposed for the asset fleet (carrier_shift_share of delivered loads), act rows only.
+        data_type: bigint
+      - name: late_loads_avoided
+        description: shift_loads times the gap between the asset rate and this carrier's rate.
+        data_type: double
+      - name: est_saving_usd
+        data_type: decimal(18,2)
+      - name: recommended_action
+        data_type: string
+      - name: owner_role
+        data_type: string
+
+  - name: dec_driver_coaching_queue
+    description: >
+      One row per driver. Drivers whose on-time rate is below the fleet by more than chance (upper end of
+      the 95% Wilson interval under the fleet rate) are queued for coaching.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: driver_id
+        data_type: string
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: driver_name
+        data_type: string
+      - name: home_terminal
+        data_type: string
+      - name: safety_score
+        data_type: double
+      - name: tenure_years
+        description: Whole years from hire date to the driver's last delivery.
+        data_type: int
+      - name: dated_deliveries
+        data_type: bigint
+      - name: on_time_deliveries
+        data_type: bigint
+      - name: late_deliveries
+        data_type: bigint
+      - name: on_time_rate
+        data_type: double
+      - name: on_time_upper_95
+        description: Upper bound of the 95% Wilson interval around on_time_rate.
+        data_type: double
+      - name: fleet_on_time_rate
+        data_type: double
+      - name: status
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['too few', 'act', 'watch', 'on track']
+      - name: recommended_action
+        data_type: string
+      - name: owner_role
+        data_type: string
+
+  - name: dec_winter_lane_buffer
+    description: >
+      One row per lane. Lanes where December to February on-time falls well below the rest of the year,
+      with the extra transit days to quote in those months and the late loads that
+      buffer would have covered.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: lane
+        data_type: string
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: origin_state
+        data_type: string
+      - name: dest_state
+        data_type: string
+      - name: winter_deliveries
+        data_type: bigint
+      - name: winter_on_time_rate
+        data_type: double
+      - name: other_on_time_rate
+        description: On-time rate from March to November.
+        data_type: double
+      - name: winter_p90_delay_days
+        data_type: double
+      - name: other_p90_delay_days
+        data_type: double
+      - name: status
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['too few', 'act', 'watch', 'on track']
+      - name: buffer_days
+        data_type: int
+      - name: late_loads_avoided
+        description: Winter loads that arrived 1 to buffer_days late.
+        data_type: bigint
+      - name: est_saving_usd
+        data_type: decimal(18,2)
+      - name: recommended_action
+        data_type: string
+      - name: owner_role
+        data_type: string
+
+  - name: dec_fuel_policy
+    description: >
+      One row per purchase state. Fuel price against the cheapest state, and what a fuel-card
+      rule would save where the premium clears the trigger.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: state
+        data_type: string
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: fill_ups
+        data_type: bigint
+      - name: gallons
+        data_type: double
+      - name: fuel_cost_usd
+        data_type: decimal(18,2)
+      - name: avg_price_per_gallon
+        data_type: double
+      - name: benchmark_price_per_gallon
+        data_type: double
+      - name: premium_per_gallon
+        data_type: double
+      - name: status
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['benchmark', 'act', 'watch', 'on track']
+      - name: shiftable_gallons
+        data_type: double
+      - name: est_saving_usd
+        data_type: decimal(18,2)
+      - name: recommended_action
+        data_type: string
+      - name: owner_role
+        data_type: string

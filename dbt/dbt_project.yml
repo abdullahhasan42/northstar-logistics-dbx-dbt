@@ -1,0 +1,72 @@
+# Northstar Logistics: the dbt half of the dual-track medallion.
+# The native half lives in databricks/src/pipeline and has to agree with this one (see databricks/src/ops/parity.py).
+
+name: northstar_logistics
+version: "2.0.0"
+config-version: 2
+profile: northstar_logistics
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets: ["target", "dbt_packages", "logs"]
+require-dbt-version: [">=1.10.0", "<2.0.0"]
+
+vars:
+  # Incremental lookback on the bronze load timestamp, in days.
+  lookback_days: 3
+  # Anything heavier than this is a keying error, not freight.
+  max_weight_lbs: 50000
+  # Path pattern of the AI/BI dashboard. The workspace host and dashboard id stay out of
+  # the repo; pass the real link at run time with --vars '{dashboard_url: ...}'.
+  dashboard_url: "https://<workspace-host>/dashboardsv3/<dashboard-id>/published"
+
+models:
+  northstar_logistics:
+    +file_format: delta
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +schema: staging
+      +materialized: view
+      +tags: ["staging"]
+      +group: data_platform
+      +access: protected
+    intermediate:
+      +schema: staging
+      +materialized: ephemeral
+      +tags: ["intermediate"]
+      +group: operations_analytics
+      +access: private
+    marts:
+      +schema: marts
+      +materialized: table
+      +group: operations_analytics
+      +access: public
+      # Table-level grants on the marts the serving views read. dbt reapplies them on
+      # every run and revokes table grants that are not listed here. The catalog and
+      # schema grants stay in databricks/src/ops/setup.sql, which dbt never touches.
+      +grants:
+        select: ["account users"]
+      core:
+        +tags: ["core"]
+      reporting:
+        +tags: ["reporting"]
+      decisions:
+        +tags: ["decisions"]
+
+seeds:
+  northstar_logistics:
+    +schema: seeds
+    +quote_columns: false
+    +persist_docs:
+      relation: true
+      columns: true
+
+on-run-end:
+  - "{{ log('northstar: ' ~ results | length ~ ' nodes on target ' ~ target.name ~ ' (' ~ target.schema ~ ')', info=true) }}"

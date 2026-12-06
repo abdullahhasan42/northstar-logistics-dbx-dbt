@@ -1,0 +1,23 @@
+facility_id,facility_name,facility_type,city,state,lat,lon,timezone
+FAC001,Seattle Hub,Hub,Seattle,WA,47.61735,-122.3701,America/Los_Angeles
+FAC002,Portland Hub,Hub,Portland,OR,45.4972,-122.70054,America/Los_Angeles
+FAC003,Boise Hub,Hub,Boise,ID,43.63392,-116.18816,America/Boise
+FAC004,Salt Lake City Hub,Hub,Salt Lake City,UT,40.79217,-111.92404,America/Denver
+FAC005,Denver Hub,Hub,Denver,CO,39.73295,-105.02792,America/Denver
+FAC006,Spokane Terminal,Terminal,Spokane,WA,47.63629,-117.42557,America/Los_Angeles
+FAC007,Billings Terminal,Terminal,Billings,MT,45.74542,-108.52479,America/Denver
+FAC008,Missoula Terminal,Terminal,Missoula,MT,46.88409,-113.9904,America/Denver
+FAC009,Tacoma CrossDock,CrossDock,Tacoma,WA,47.23054,-122.43716,America/Los_Angeles
+FAC010,Eugene Terminal,Terminal,Eugene,OR,44.07685,-123.12628,America/Los_Angeles
+FAC011,Yakima Terminal,Terminal,Yakima,WA,46.62657,-120.49005,America/Los_Angeles
+FAC012,Medford Terminal,Terminal,Medford,OR,42.31372,-122.90316,America/Los_Angeles
+FAC013,Idaho Falls Terminal,Terminal,Idaho Falls,ID,43.52828,-112.04697,America/Boise
+FAC014,Great Falls Terminal,Terminal,Great Falls,MT,47.47272,-111.33306,America/Denver
+FAC015,Fort Collins Terminal,Terminal,Fort Collins,CO,40.6131,-105.0761,America/Denver
+FAC016,Seattle CustomerSite,CustomerSite,Seattle,WA,47.63077,-122.31372,America/Los_Angeles
+FAC017,Portland CrossDock,CrossDock,Portland,OR,45.5181,-122.64055,America/Los_Angeles
+FAC018,Denver CrossDock,CrossDock,Denver,CO,39.72948,-104.98614,America/Denver
+FAC019,Salt Lake City CustomerSite,CustomerSite,Salt Lake City,UT,40.78715,-111.88152,America/Denver
+FAC020,Boise CustomerSite,CustomerSite,Boise,ID,43.64394,-116.19611,America/Boise
+FAC021,Spokane CustomerSite,CustomerSite,Spokane,WA,47.67517,-117.46233,America/Los_Angeles
+FAC022,Billings CustomerSite,CustomerSite,Billings,MT,45.76153,-108.51755,America/Denver

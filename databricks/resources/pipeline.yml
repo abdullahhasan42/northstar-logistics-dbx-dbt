@@ -1,0 +1,22 @@
+resources:
+  pipelines:
+    northstar_native:
+      name: northstar_native
+      catalog: ${var.catalog}
+      schema: silver
+      serverless: true
+      continuous: false
+      photon: true
+      channel: CURRENT
+      root_path: ../src/pipeline
+      # Published as a Delta table so expectation results and update timings can be
+      # queried with plain SQL, not only through the event_log() function.
+      event_log:
+        catalog: ${var.catalog}
+        schema: ops
+        name: pipeline_event_log
+      libraries:
+        - file:
+            path: ../src/pipeline/silver.sql
+        - file:
+            path: ../src/pipeline/gold.sql
